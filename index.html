@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#064e3b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BolBill Kirana v2.6 • Voice-First Marathi & Hinglish POS</title>
+  <title>BolBill Kirana v2.8 • Voice-First Marathi & Hinglish POS</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -107,9 +107,9 @@
             <h1 id="headerShopTitle" class="text-sm font-extrabold tracking-tight truncate">BolBill Kirana • Manwath</h1>
           </div>
           <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-            <button onclick="openChangelogModal()" title="View Version v2.6 Release Notes"
+            <button onclick="openChangelogModal()" title="View Version v2.8 Release Notes"
               class="text-[10px] font-mono-num font-extrabold bg-amber-400 hover:bg-amber-300 text-emerald-950 px-1.5 py-0.5 rounded shadow-xs flex items-center gap-1 transition active:scale-95">
-              <span>v2.6</span>
+              <span>v2.8</span>
               <span class="font-sans font-bold">• Rush-Hour UI</span>
             </button>
             <button id="pwaInstallHeaderBtn" onclick="triggerPwaInstall()" title="Install App on Android Home Screen"
@@ -723,14 +723,14 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 6: VERSION v2.6 CHANGELOG MODAL                                 -->
+    <!-- MODAL 6: VERSION v2.8 CHANGELOG MODAL                                 -->
     <!-- ===================================================================== -->
     <div id="changelogModal" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl w-full max-w-xs p-4 shadow-2xl animate-pop-in">
         <div class="flex items-center justify-between mb-2">
           <div class="flex items-center gap-2">
-            <span class="font-mono-num text-xs font-extrabold bg-amber-400 text-emerald-950 px-2 py-0.5 rounded">v2.6</span>
-            <h3 class="text-sm font-extrabold text-stone-900">Rush-Hour Billing (v2.6)</h3>
+            <span class="font-mono-num text-xs font-extrabold bg-amber-400 text-emerald-950 px-2 py-0.5 rounded">v2.8</span>
+            <h3 class="text-sm font-extrabold text-stone-900">Rush-Hour Billing (v2.8)</h3>
           </div>
           <button onclick="closeChangelogModal()" class="text-stone-400 hover:text-stone-700 font-bold">✕</button>
         </div>
@@ -857,7 +857,7 @@
   <!-- APPLICATION LOGIC (OFFLINE-FIRST + MARATHI VOICE + RUSH-HOUR HOLD)      -->
   <!-- ======================================================================= -->
   <script>
-    const APP_VERSION = 'v2.6';
+    const APP_VERSION = 'v2.8';
     const STORAGE_KEYS = {
       ITEMS: 'kirana_qb_items_v2',
       BILLS: 'kirana_qb_bills_v2',
@@ -2664,13 +2664,13 @@ const lang0=cycleVoiceLanguage;cycleVoiceLanguage=()=>{lang0();renderRunningBill
 /* 2. edit name, confirm with arrow */
 const render0=renderRunningBill;renderRunningBill=function(){render0();const k=currentBillItems.findIndex(i=>i.id===expandedLineId);if(k<0)return;
  const it=currentBillItems[k],row=G('billItemsContainer').children[k];row.querySelectorAll('label').forEach(l=>l.parentElement.style.display='none');
- const f=document.createElement('div');f.className='edit';f.innerHTML=`<input aria-label="name" value="${escapeHtml(mr()?marName(it.name):it.name)}"><input type="number" step="any" value="${it.qty}"><input type="number" step="any" value="${it.rate/100}"><button>→</button>`;row.appendChild(f);
- const [n,q,r]=f.querySelectorAll('input'),first=n.value;f.querySelector('button').onclick=()=>{if(!(+q.value>0)||!(+r.value>=0))return showToast('Check quantity and rate');pushUndoSnapshot();
+ const f=document.createElement('div');f.className='edit';f.innerHTML=`<input aria-label="name" value="${escapeHtml(mr()?marName(it.name):it.name)}"><input type="number" step="any" value="${it.qty}"><input type="number" step="any" value="${it.rate/100}"><select>${opts(it.unit)}</select><small>${per(it.unit)}</small><button>→</button>`;row.appendChild(f);
+ const [n,q,r]=f.querySelectorAll('input'),first=n.value;f.querySelector('button').onclick=()=>{if(!(+q.value>0)||!(+r.value>=0))return showToast('Check quantity and rate');pushUndoSnapshot();it.unit=f.querySelector('select').value;
   if(n.value.trim()&&n.value!==first)it.name=n.value.trim();const sign=it.lineTotal<0?-1:1,changed=+q.value!==it.qty||Math.round(r.value*100)!==it.rate;it.qty=+q.value;it.rate=Math.round(r.value*100);if(changed)it.lineTotal=sign*Math.round(it.qty*it.rate);
   if(it.rate){if(it.needsRate)autoLearnItem(it.name,it.rate,it.unit);it.needsRate=false}expandedLineId=null;renderRunningBill();updateHeaderAndDaybook()}};
 /* 6. amount first: confirm 1 kg rate */
 function askRate(it){if(!it||it.unit==='pc')return;const known=catalogItems.find(c=>c.name===it.name),amt=it.lineTotal;
- const r=Math.round(parseFloat(prompt(`${marName(it.name)}: ₹${amt/100}\n1 ${it.unit} rate ₹?`,known&&known.rate?known.rate/100:''))*100);
+ const r=Math.round(parseFloat(prompt(`${marName(it.name)}: ₹${amt/100}\n${per(it.unit)} ?`,known&&known.rate?known.rate/100:''))*100);
  if(r>0){it.rate=r;it.qty=+(amt/r).toFixed(3);it.needsRate=false;if(!known||!known.rate)autoLearnItem(it.name,r,it.unit)}else{it.needsRate=true;it.rate=0;expandedLineId=it.id}renderRunningBill();updateHeaderAndDaybook()}
 /* 3 + 4. speak toggle, total above buttons */
 const lb=G('dockVoiceLangBtn'),sb=document.createElement('button');sb.id='speakToggle';const label=()=>sb.textContent=speakBack?'🔊 Speak back ON':'🔇 Speak back OFF';label();
@@ -2682,7 +2682,7 @@ const panel=document.createElement('div');panel.id='casio';G('calculatorDrawer')
 const keys=['MC','MR','M−','M+','GT','√','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','00','.','=','AC','C','⌫','+/−'];
 panel.innerHTML=`<button id="cx">✕ Close</button><small id="cinfo"></small><div id="lcd"></div><div class="ck">${keys.map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="cw">${[['100g',.1],['250g',.25],['500g',.5],['1kg',1]].map(w=>`<button data-w="${w[1]}">${w[0]}</button>`).join('')}<button data-w="add">+ ADD</button></div>`;
 const calc=(a,b,o)=>o==='+'?a+b:o==='−'?a-b:o==='×'?a*b:a/b, fmt=v=>Number.isFinite(v)?String(+v.toFixed(6)):'Error';
-function show(){G('lcd').textContent=cur;G('cinfo').textContent=(selectedCatalogItem?` ${marName(selectedCatalogItem.name)} ₹${selectedCatalogItem.rate/100}: type qty `:'')+(mem?' M ':'')+(op?` ${fmt(acc)} ${op}`:'')}
+function show(){G('lcd').textContent=cur;G('cinfo').textContent=(selectedCatalogItem?` ${marName(selectedCatalogItem.name)} ${selectedCatalogItem.rate/100} ${per(selectedCatalogItem.unit)}: type qty `:'')+(mem?' M ':'')+(op?` ${fmt(acc)} ${op}`:'')}
 function press(k){playKeyClick();if(cur==='Error')cur='0';const v=+cur;
  if(/^\d+$/.test(k)){cur=fresh||cur==='0'?String(+k):cur+k;fresh=false}
  else if(k==='.'){if(fresh)cur='0.';else if(!cur.includes('.'))cur+='.';fresh=false}
@@ -2712,20 +2712,86 @@ renderRunningBill();updateHeaderAndDaybook();paint();
 <script>
 const TRACK_URL = 'https://script.google.com/macros/s/AKfycby3_e7L65khXJjVaI3zCi-jqshUIbsmqlFdfT9k7fSJ8r02L7TUre8QklQnQ5wjgu4MiA/exec';
 let usedVoice = false;
-function track(event) {
-  if (!TRACK_URL.startsWith('https://') || !shopProfile.mobile) return;
+const lsGet = k => localStorage.getItem(k);
+function syncNote(m) { localStorage.setItem('bb_sync', m); const el = document.getElementById('syncMsg'); if (el) el.textContent = m; }
+async function track(event, ask) {
+  if (!shopProfile.mobile) return syncNote('Not sent: register with a mobile number');
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(TRACK_URL.trim())) return syncNote('Not sent: sheet URL missing or wrong in index.html (must end with /exec)');
+  if (ask || !lsGet('bb_consent')) localStorage.setItem('bb_consent', confirm('ॲप सुधारण्यासाठी दुकानाचे नाव, मालकाचे नाव, मोबाईल नंबर आणि बिलांची संख्या आम्हाला पाठवू का?\n(ग्राहक किंवा रक्कम पाठवली जात नाही)') ? 'yes' : 'no');
+  if (lsGet('bb_consent') !== 'yes') return syncNote('Not sent: permission was not given');
+  let id = lsGet('bb_id');
+  if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem('bb_id', id); }
+  syncNote('Sending…');
   try {
-    let ok = localStorage.getItem('bb_consent');
-    if (!ok) { ok = confirm('ॲप सुधारण्यासाठी दुकानाचे नाव, मोबाईल नंबर आणि बिलांची संख्या आम्हाला पाठवू का?\n(ग्राहक किंवा रक्कम पाठवली जात नाही)') ? 'yes' : 'no'; localStorage.setItem('bb_consent', ok); }
-    if (ok !== 'yes') return;
-    let id = localStorage.getItem('bb_id');
-    if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem('bb_id', id); }
-    fetch(TRACK_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ id, shop: shopProfile.shopName, owner: shopProfile.ownerName, mobile: shopProfile.mobile, event, voice: usedVoice ? 1 : 0 }) }).catch(() => {});
-  } catch (e) {}
+    const res = await fetch(TRACK_URL.trim(), { method: 'POST', body: JSON.stringify({ id, shop: shopProfile.shopName, owner: shopProfile.ownerName, mobile: shopProfile.mobile, event, voice: usedVoice ? 1 : 0 }) });
+    if ((await res.text()).trim() !== 'ok') throw 0;
+    if (event === 'register') localStorage.setItem('bb_registered', '1');
+    syncNote('✅ Sent to sheet ' + new Date().toLocaleTimeString('en-IN'));
+  } catch (e) { syncNote('❌ Failed: check internet, and that sheet access is "Anyone"'); }
 }
+window.addEventListener('load', () => setTimeout(() => { if (shopProfile.onboarded && !lsGet('bb_registered')) track('register'); }, 1000));
 const pv = processVoiceTranscript; processVoiceTranscript = t => { usedVoice = true; return pv(t); };
 const cb = completeAndNewBill; completeAndNewBill = function () { cb(); track('bill'); usedVoice = false; };
 const so = saveShopOnboardingProfile; saveShopOnboardingProfile = function (...a) { const r = so(...a); track('register'); return r; };
+</script>
+<style>#psheet{display:none;position:fixed;inset:0;max-width:420px;margin:auto;background:#fff;color:#111;z-index:60;overflow:auto;padding:14px}#psheet input:not([type=checkbox]){width:100%;border:1px solid #999;border-radius:8px;padding:8px;margin:4px 0}#psheet button,.wsend{background:#047857;color:#fff;border-radius:8px;padding:8px 14px;margin:4px 0}#slip{width:58mm;margin:auto;font:12px/1.4 monospace;color:#000;white-space:normal}#slip h3{text-align:center;font-weight:800}#slip big{font-size:22px;font-weight:800}.sr{display:flex;justify-content:space-between;gap:6px}@media print{body *{visibility:hidden}#slip,#slip *{visibility:visible}#slip{position:fixed;left:0;top:0}}</style>
+<script>
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},jset=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let va=jget('bb_va',{name:'',only:false}),custs=jget('bb_cust',[]);
+const UN={kg:'किलो',L:'लिटर',pc:'पॅक/नग'},per=u=>'₹ / '+(mr()?UN[u]||u:u==='L'?'lit':u==='pc'?'pack':u);
+const opts=u=>['kg','L','pc'].map(x=>`<option value="${x}" ${x===u?'selected':''}>${x==='L'?'lit':x==='pc'?'pack':x}</option>`).join('');
+Object.assign(DICT,{'Speak Back':'ऐका','Install App':'ॲप घ्या','Physical cash':'रोख पैसे','QR / Digital':'QR / डिजिटल','Khata credit':'खाते उधारी','Sold:':'विक्री:','(before bill discount)':'(सूट आधी)','% / ₹':'सूट'});
+/* header: profile, shop title, version, bill number */
+const title=G('headerShopTitle'),pb=document.createElement('button');pb.textContent='👤';pb.style.cssText='font-size:22px;margin-right:6px';title.parentElement.prepend(pb);
+document.querySelector('[onclick="openChangelogModal()"]').innerHTML='<span>v2.8</span>';
+const bn=G('billNumberBadge'),bh=G('discountBadge').parentElement;bh.firstElementChild.style.display='none';bh.prepend(bn);bn.style.cssText='background:#065f46;color:#fff;padding:3px 8px;border-radius:6px;font-weight:800';
+function head(){const h=shopProfile.onboarded?shopProfile.shopName:(mr()?'तुमच्या दुकानाचे नाव':'Your Shop Name');if(title.textContent!==h)title.textContent=h}
+const up0=updateShopProfileUI;updateShopProfileUI=function(){up0();head()};
+/* profile sheet */
+const sh=document.createElement('div');sh.id='psheet';document.body.appendChild(sh);
+function profile(){const p=shopProfile,e=escapeHtml;sh.style.display='block';
+sh.innerHTML=`<button data-a="x">✕</button>${p.onboarded?`<h3>${e(p.shopName)}</h3><p>${e(p.ownerName)} • ${e(p.mobile)}<br>${e(p.city)}<br>UPI: ${e(p.upiId||'-')}</p><button data-a="reg">Edit</button>`:'<h3>Not registered</h3><button data-a="reg">Register shop</button>'}
+<h4>Sheet sync</h4><p id="syncMsg">${e(localStorage.getItem('bb_sync')||'Not sent yet')}</p><button data-a="sync">Send now</button>
+<h4>Voice assistant</h4><input id="van" placeholder="Name, e.g. rama, रामा" value="${e(va.name)}"><label><input type="checkbox" id="vao" ${va.only?'checked':''}> Obey only when called by name</label><button data-a="va">Save</button>
+<h4>Customers (${custs.length})</h4><input id="cun" placeholder="Name, e.g. shiva patil, शिवा पाटील"><input id="cup" type="tel" placeholder="Mobile"><button data-a="cu">Add</button>`;
+}
+pb.onclick=profile;
+sh.onclick=ev=>{const a=ev.target.dataset.a;if(!a)return;if(a==='x')sh.style.display='none';if(a==='sync')track('register',lsGet('bb_consent')!=='yes');if(a==='reg'){sh.style.display='none';openShopOnboardingModal()}
+if(a==='va'){va={name:G('van').value.trim(),only:G('vao').checked};jset('bb_va',va);showToast('Saved')}
+if(a==='cu'){const n=G('cun').value.trim(),m=G('cup').value.replace(/\D/g,'').slice(-10);if(!n||m.length!==10)return showToast('Name and 10-digit mobile needed');custs.push({n,m});jset('bb_cust',custs);profile()}};
+/* manual item entry replaces search */
+const tools=G('roundOffBtn').parentElement;tools.firstElementChild.style.display='none';
+const mf=document.createElement('div');mf.className='edit';mf.innerHTML=`<input id="mn" list="mlist" style="flex-basis:100%"><datalist id="mlist"></datalist><input id="mq" type="number" step="any" min="0"><select id="mu">${opts('kg')}</select><input id="mrate" type="number" step="any" min="0"><button id="madd">+</button>`;tools.before(mf);
+function mlabels(){G('mn').placeholder=mr()?'वस्तूचे नाव':'Item name';G('mq').placeholder=mr()?'प्रमाण':'Quantity';G('mrate').placeholder=per(G('mu').value);G('mlist').innerHTML=catalogItems.map(c=>`<option value="${escapeHtml(mr()?marName(c.name):c.name)}">`).join('')}
+const found=()=>{const v=G('mn').value.trim().toLowerCase();return catalogItems.find(c=>c.name.toLowerCase()===v||marName(c.name).toLowerCase()===v)};
+G('mn').onchange=()=>{const c=found();if(c){G('mu').value=c.unit;G('mrate').value=c.rate/100}mlabels()};G('mu').onchange=mlabels;
+G('madd').onclick=()=>{const c=found(),name=c?c.name:G('mn').value.trim(),q=+G('mq').value,r=Math.round(G('mrate').value*100),u=G('mu').value;if(!name||!(q>0)||!(r>0))return showToast(mr()?'नाव, प्रमाण आणि दर भरा':'Fill name, quantity and rate');
+pushUndoSnapshot();addLineItemToBill({name,qty:q,unit:u,rate:r,lineTotal:Math.round(q*r)});if(!c)autoLearnItem(name,r,u);['mn','mq','mrate'].forEach(i=>G(i).value='');mlabels()};
+G('dockTranscriptPreview').parentElement.style.display='none';
+/* Hisaab language */
+const ls=document.createElement('select');ls.innerHTML='<option value="0">मराठी</option><option value="1">Hinglish</option>';bar.prepend(ls);
+function relabel(){const [a,b]=[mr(),bar.querySelector('select:nth-of-type(2)')];[...b.options].forEach((o,i)=>o.textContent=(a?['आज','मागील ७ दिवस','हा महिना','सर्व']:['Today','Last 7 days','This month','All'])[i]);bar.querySelector('input').placeholder=a?'वस्तू शोधा: साखर, पोहे':'Product: sakhar, pohe';ls.value=a?'0':'1';head();mlabels()}
+bar.querySelector('select:nth-of-type(2)').onchange=e=>{range=e.target.value;updateHeaderAndDaybook()};
+ls.onchange=()=>{voiceLangIndex=+ls.value;G('dockVoiceLangBtn').textContent=VOICE_LANGS[voiceLangIndex].label;renderRunningBill();updateHeaderAndDaybook();paint();relabel()};
+const cy=cycleVoiceLanguage;cycleVoiceLanguage=()=>{cy();relabel()};G('dockVoiceLangBtn').onclick=()=>cycleVoiceLanguage();
+/* 58mm slip and thank-you */
+const f0=formatBillAsPlainText;formatBillAsPlainText=b=>f0(b).replace(/धन्यवाद! पुन्हा भेट द्या 🙏/,'_आपल्या सेवेची संधी दिल्याबद्दल_\n*धन्यवाद* 🙏');
+openThermalPreview=(o=null)=>{const b=o||buildDraftBillObject(),e=escapeHtml,row=(a,c)=>`<div class="sr"><span>${a}</span><span>${c}</span></div>`;
+G('thermalPaperContent').innerHTML=`<div id="slip"><h3>${e(shopProfile.shopName)}</h3><center>${e(shopProfile.city)} ${e(shopProfile.mobile)}</center>${row('बिल #'+b.billNumber,new Date(b.createdAt).toLocaleDateString('en-IN'))}<hr>${b.items.map(i=>`<div>${e(mr()?marName(i.name):i.name)}</div>${row(tr(formatQtyDisplay(i.qty,i.unit))+' × '+formatRupees(i.rate,false),formatRupees(i.lineTotal,false))}`).join('')}<hr>${b.discount>0?row('सूट','-'+formatRupees(b.discount)):''}<b>${row('एकूण',formatRupees(b.total))}</b><hr><center><small>आपल्या सेवेची संधी दिल्याबद्दल</small><br><big>धन्यवाद</big></center></div>`;G('thermalModal').classList.remove('hidden')};
+triggerMockPrint=()=>window.print();
+/* assistant name + WhatsApp by voice */
+const pv2=processVoiceTranscript;processVoiceTranscript=raw=>{let t=raw.toLowerCase();
+if(!catalogItems.some(c=>c.name==='Udid Dal'))catalogItems.push({id:'itm_udid',name:'Udid Dal',alias:'उडीद udid urad',rate:0,unit:'kg',usage:0});
+t=t.replace(/(udid|urad|उडीद|उडदाची) ?(dal|daal|डाळ)/g,'udid').replace(/(parle|पारले|पार्ले) ?[- ]?(g|ji|जी)(?=\s|,|$)/g,'parle');
+const names=va.name.toLowerCase().split(',').map(x=>x.trim()).filter(Boolean),hit=names.find(n=>t.trim().startsWith(n));
+if(hit)t=t.trim().slice(hit.length).replace(/^[\s,]+/,'');else if(va.only&&names.length)return showToast('Say "'+names[0]+'" first');
+if(!/whats ?app|व्हाट्स|व्हॉट्स|वॉट्स/.test(t))return pv2(t);
+let who;for(const c of custs){const n=c.n.split(',').map(x=>x.trim().toLowerCase()).find(x=>x&&t.includes(x));if(n){who=c;t=t.replace(n,' ');break}}
+t=t.replace(/(साहेब\S*|saheb\S*)|(whats ?app|व्हाट्स\S*|व्हॉट्स\S*|वॉट्स\S*)( (la|ला|वर))?( (tak|टाक|pathav|पाठव))?|(bill|बिल) (banaun|banav\S*|बनव\S*)/g,' ').replace(/ (che|चे) /g,' ');
+if(/\d|[एदतचपस]/.test(t))pv2(t);
+setTimeout(()=>{if(!currentBillItems.length)return;openWhatsAppPreview();let b=G('wsend');if(!b){b=document.createElement('button');b.id='wsend';b.className='wsend';G('whatsappReceiptText').after(b)}
+b.hidden=!who;if(who){b.textContent='📲 '+who.n.split(',')[0]+' ला पाठवा';b.onclick=()=>window.open('https://wa.me/91'+who.m+'?text='+encodeURIComponent(formatBillAsPlainText(buildDraftBillObject())),'_blank')}else showToast('Customer not found. Add in 👤 profile.')},400)};
+updateShopProfileUI();renderRunningBill();updateHeaderAndDaybook();paint();relabel();
 </script>
 </body>
 </html>
