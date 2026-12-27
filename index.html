@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#064e3b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BolBill Kirana v2.4 • Voice-First Marathi & Hinglish POS</title>
+  <title>BolBill Kirana v2.6 • Voice-First Marathi & Hinglish POS</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -107,9 +107,9 @@
             <h1 id="headerShopTitle" class="text-sm font-extrabold tracking-tight truncate">BolBill Kirana • Manwath</h1>
           </div>
           <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-            <button onclick="openChangelogModal()" title="View Version v2.4 Release Notes"
+            <button onclick="openChangelogModal()" title="View Version v2.6 Release Notes"
               class="text-[10px] font-mono-num font-extrabold bg-amber-400 hover:bg-amber-300 text-emerald-950 px-1.5 py-0.5 rounded shadow-xs flex items-center gap-1 transition active:scale-95">
-              <span>v2.4</span>
+              <span>v2.6</span>
               <span class="font-sans font-bold">• Rush-Hour UI</span>
             </button>
             <button id="pwaInstallHeaderBtn" onclick="triggerPwaInstall()" title="Install App on Android Home Screen"
@@ -723,14 +723,14 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 6: VERSION v2.4 CHANGELOG MODAL                                 -->
+    <!-- MODAL 6: VERSION v2.6 CHANGELOG MODAL                                 -->
     <!-- ===================================================================== -->
     <div id="changelogModal" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl w-full max-w-xs p-4 shadow-2xl animate-pop-in">
         <div class="flex items-center justify-between mb-2">
           <div class="flex items-center gap-2">
-            <span class="font-mono-num text-xs font-extrabold bg-amber-400 text-emerald-950 px-2 py-0.5 rounded">v2.4</span>
-            <h3 class="text-sm font-extrabold text-stone-900">Rush-Hour Billing (v2.4)</h3>
+            <span class="font-mono-num text-xs font-extrabold bg-amber-400 text-emerald-950 px-2 py-0.5 rounded">v2.6</span>
+            <h3 class="text-sm font-extrabold text-stone-900">Rush-Hour Billing (v2.6)</h3>
           </div>
           <button onclick="closeChangelogModal()" class="text-stone-400 hover:text-stone-700 font-bold">✕</button>
         </div>
@@ -857,7 +857,7 @@
   <!-- APPLICATION LOGIC (OFFLINE-FIRST + MARATHI VOICE + RUSH-HOUR HOLD)      -->
   <!-- ======================================================================= -->
   <script>
-    const APP_VERSION = 'v2.4';
+    const APP_VERSION = 'v2.6';
     const STORAGE_KEYS = {
       ITEMS: 'kirana_qb_items_v2',
       BILLS: 'kirana_qb_bills_v2',
