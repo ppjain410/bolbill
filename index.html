@@ -1,0 +1,2731 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>BolBill Kirana v2.4 • Voice-First Marathi & Hinglish POS</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <!-- Google Fonts: Inter + JetBrains Mono + Noto Sans Devanagari -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+Devanagari:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      background-color: #d6d3d1;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .lcd-screen {
+      background: linear-gradient(180deg, #b8c9a3 0%, #c6d6b2 100%);
+      box-shadow: inset 0 2px 6px rgba(15, 23, 12, 0.28), 0 1px 0 rgba(255, 255, 255, 0.7);
+      border: 1.5px solid #6b7c59;
+    }
+    .keypad-btn {
+      transition: transform 0.06s ease, box-shadow 0.06s ease, background-color 0.1s ease;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14);
+    }
+    .keypad-btn:active {
+      transform: translateY(1.5px);
+      box-shadow: 0 0px 0 rgba(0, 0, 0, 0.14);
+    }
+    .thin-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(120, 113, 108, 0.35);
+      border-radius: 9999px;
+    }
+    @keyframes slideUpSheet {
+      from { transform: translateY(100%); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet-up {
+      animation: slideUpSheet 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.18s ease-out forwards;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.55); }
+      70% { box-shadow: 0 0 0 14px rgba(225, 29, 72, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
+    .mic-listening-pulse {
+      animation: pulseRing 1.35s infinite;
+    }
+    @keyframes soundWave {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      animation: soundWave 0.7s ease-in-out infinite;
+      transform-origin: bottom;
+    }
+    .thermal-receipt {
+      background-image: linear-gradient(135deg, #fafaf9 50%, transparent 50%), linear-gradient(225deg, #fafaf9 50%, transparent 50%);
+      background-position: bottom left, bottom left;
+      background-size: 12px 12px;
+      background-repeat: repeat-x;
+    }
+    @media (min-width: 640px) {
+      .phone-shell {
+        height: 92vh;
+        max-height: 850px;
+        border-radius: 38px;
+        border: 10px solid #1c1917;
+        box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.42);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center sm:p-4">
+
+  <!-- Main Mobile App Container -->
+  <div id="appFrame" class="phone-shell w-full max-w-[430px] h-[100dvh] bg-stone-100 flex flex-col overflow-hidden relative">
+
+    <!-- TOP STORE HEADER BAR -->
+    <header class="bg-emerald-900 text-white px-3.5 pt-2.5 pb-2 shrink-0 shadow-md z-20">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+            <h1 id="headerShopTitle" class="text-sm font-extrabold tracking-tight truncate">BolBill Kirana • Manwath</h1>
+          </div>
+          <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+            <button onclick="openChangelogModal()" title="View Version v2.4 Release Notes"
+              class="text-[10px] font-mono-num font-extrabold bg-amber-400 hover:bg-amber-300 text-emerald-950 px-1.5 py-0.5 rounded shadow-xs flex items-center gap-1 transition active:scale-95">
+              <span>v2.4</span>
+              <span class="font-sans font-bold">• Rush-Hour UI</span>
+            </button>
+            <button id="pwaInstallHeaderBtn" onclick="triggerPwaInstall()" title="Install App on Android Home Screen"
+              class="text-[10px] font-extrabold bg-emerald-700 hover:bg-emerald-600 text-emerald-50 border border-emerald-500/60 px-1.5 py-0.5 rounded flex items-center gap-1 transition active:scale-95">
+              <span>📲 Install App</span>
+            </button>
+            <span id="billNumberBadge" class="text-[10px] font-mono-num text-amber-300 font-bold">Bill #103</span>
+          </div>
+        </div>
+
+        <!-- Customer Voice Verification + Sound Toggle -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="verifyVoiceHeaderBtn" onclick="verifyBillByVoice()" title="Read current bill aloud to customer"
+            class="px-2.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 active:scale-95 text-[11px] font-bold flex items-center gap-1 border border-emerald-600/80 shadow-xs transition">
+            <span>🗣️</span>
+            <span>Verify</span>
+          </button>
+          <button id="soundToggleBtn" onclick="toggleSound()" title="Toggle Key Click Sound"
+            class="p-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 text-xs transition" aria-label="Toggle Sound">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- 3-Tab Switcher: Live Bill | Daybook | Rate List (Owner) -->
+      <div class="grid grid-cols-3 gap-1 bg-emerald-950/60 p-1 rounded-xl mt-2 text-xs font-bold">
+        <button id="tabCalcBtn" onclick="switchTab('calc')"
+          class="py-1.5 px-2 rounded-lg bg-white text-emerald-950 shadow-xs transition flex items-center justify-center gap-1">
+          <span>🧾</span><span>Live Bill</span>
+        </button>
+        <button id="tabHisaabBtn" onclick="switchTab('hisaab')"
+          class="py-1.5 px-2 rounded-lg text-emerald-200 hover:text-white transition flex items-center justify-center gap-1">
+          <span>📒</span><span>Hisaab</span>
+          <span id="hisaabCountPill" class="bg-amber-400 text-emerald-950 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+        </button>
+        <button id="tabOwnerBtn" onclick="switchTab('owner')"
+          class="py-1.5 px-2 rounded-lg text-emerald-200 hover:text-white transition flex items-center justify-center gap-1">
+          <span>⚙️</span><span>Rate List</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- LIVE VOICE VERIFICATION BANNER (Visible while reading back bill to customer) -->
+    <div id="voiceVerifyBanner" class="hidden bg-amber-100 border-b border-amber-300 px-3 py-2 flex items-center justify-between gap-2 shrink-0 z-10">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="flex items-end gap-0.5 h-3.5 shrink-0">
+          <span class="w-1 h-full bg-amber-600 rounded-full wave-bar" style="animation-delay:0s"></span>
+          <span class="w-1 h-full bg-amber-600 rounded-full wave-bar" style="animation-delay:0.15s"></span>
+          <span class="w-1 h-full bg-amber-600 rounded-full wave-bar" style="animation-delay:0.3s"></span>
+          <span class="w-1 h-full bg-amber-600 rounded-full wave-bar" style="animation-delay:0.1s"></span>
+        </div>
+        <span id="voiceVerifyBannerText" class="text-[11px] font-bold text-amber-950 truncate">ग्राहकासाठी बिल वाचत आहे...</span>
+      </div>
+      <button onclick="stopVoiceVerification()" class="px-2 py-0.5 rounded-lg bg-amber-900 text-white text-[10px] font-extrabold shrink-0">
+        ⏹ Stop
+      </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: VOICE-FIRST LIVE BILL SCREEN (HERO WORKSPACE)               -->
+    <!-- ===================================================================== -->
+    <main id="calcScreen" class="flex-1 flex flex-col min-h-0 overflow-hidden">
+
+      <!-- TOP QUICK SEARCH + BILL MODIFIERS BAR -->
+      <div class="px-3 pt-2 pb-1.5 bg-white border-b border-stone-200 flex items-center gap-1.5 shrink-0">
+        <div class="relative flex-1 min-w-0">
+          <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs">🔍</span>
+          <input id="itemSearchInput" type="text" autocomplete="off"
+            placeholder="साखर, चहापत्ती, पोहे... (Search or select)"
+            class="w-full pl-7 pr-6 py-2 text-xs font-medium bg-stone-100 border border-stone-300 rounded-xl focus:outline-none focus:border-emerald-600 focus:bg-white transition" />
+          <button id="clearSearchBtn" onclick="clearItemSearch()"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-xs font-bold">✕</button>
+          <div id="autocompleteDropdown"
+            class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-stone-300 rounded-xl shadow-xl max-h-48 overflow-y-auto z-40 divide-y divide-stone-100">
+          </div>
+        </div>
+        <button id="roundOffBtn" onclick="toggleRoundOff()" title="Round off total to nearest ₹1"
+          class="px-2.5 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 active:scale-95 text-sky-950 text-[11px] font-bold border border-sky-200 transition shrink-0">
+          Round
+        </button>
+        <button onclick="openDiscountModal()" title="Apply % or ₹ discount"
+          class="px-2.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 active:scale-95 text-rose-950 text-[11px] font-bold border border-rose-200 transition shrink-0">
+          % / ₹
+        </button>
+      </div>
+
+      <!-- FULL-HEIGHT RUNNING BILL TAPE (Occupies Maximum Vertical Area) -->
+      <div class="bg-white flex-1 min-h-0 flex flex-col overflow-hidden">
+        <!-- Held Bills Quick-Switch Strip (Visible when 1+ bills are on Hold) -->
+        <div id="heldBillsBar" class="hidden px-3 py-1.5 bg-amber-50 border-b border-amber-200 flex items-center gap-1.5 overflow-x-auto thin-scroll shrink-0">
+          <span class="text-[10px] font-extrabold uppercase text-amber-900 shrink-0">⏸ On Hold:</span>
+          <div id="heldBillsPills" class="flex items-center gap-1.5"></div>
+        </div>
+
+        <div class="px-3 py-1.5 bg-stone-50 border-b border-stone-200/80 flex items-center justify-between text-[11px] text-stone-500 font-semibold shrink-0 gap-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="truncate font-extrabold text-stone-700">🧾 BILL</span>
+            <span id="discountBadge" class="hidden text-rose-600 font-mono-num font-bold bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200"></span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <!-- SPEAK BACK BILL BUTTON -->
+            <button id="speakBackBillBtn" onclick="verifyBillByVoice()" title="Listen to current bill items aloud before editing"
+              class="px-2 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-amber-950 hover:bg-amber-200 font-extrabold text-[11px] flex items-center gap-1 transition active:scale-95">
+              <span>🔊</span><span>Speak Back</span>
+            </button>
+            <!-- HOLD BILL BUTTON (RUSH HOUR) -->
+            <button id="holdBillBtn" onclick="holdCurrentBill()" title="Put current bill on hold to serve next customer"
+              class="hidden px-2 py-0.5 rounded-md bg-sky-100 border border-sky-300 text-sky-950 hover:bg-sky-200 font-extrabold text-[11px] flex items-center gap-0.5 transition active:scale-95">
+              <span>⏸</span><span>Hold</span>
+            </button>
+            <!-- UNDO & REDO BUTTONS -->
+            <button id="undoBillBtn" onclick="undoBillAction()" disabled title="Undo last bill change (Ctrl+Z)"
+              class="px-1.5 py-0.5 rounded-md bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 disabled:opacity-35 disabled:pointer-events-none font-extrabold text-[11px] flex items-center gap-0.5 transition active:scale-95">
+              <span>↶</span>
+            </button>
+            <button id="redoBillBtn" onclick="redoBillAction()" disabled title="Redo bill change (Ctrl+Y)"
+              class="px-1.5 py-0.5 rounded-md bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 disabled:opacity-35 disabled:pointer-events-none font-extrabold text-[11px] flex items-center gap-0.5 transition active:scale-95">
+              <span>↷</span>
+            </button>
+            <button id="clearBillBtn" onclick="clearCurrentBill()" class="text-rose-600 hover:underline hidden font-bold ml-0.5">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Line Items Container -->
+        <div id="billItemsContainer" class="flex-1 overflow-y-auto thin-scroll divide-y divide-stone-100 px-3 py-1">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- VOICE-FIRST ACTION DOCK + CALCULATOR DRAWER TOGGLE -->
+      <div class="bg-stone-100 border-t border-stone-300 px-3 pt-2 pb-2.5 shrink-0 flex flex-col gap-2 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+
+        <!-- Live Voice Transcript & Language Pill -->
+        <div class="flex items-center justify-between gap-2 bg-white border border-stone-200 rounded-xl px-2.5 py-1.5">
+          <div class="flex items-center gap-1.5 min-w-0 flex-1">
+            <span class="text-xs shrink-0">💬</span>
+            <span id="dockTranscriptPreview" class="text-[11px] font-medium text-stone-600 truncate">
+              बोला: "साखर दोन किलो, पोहे पाच किलो, बिल बनवा"
+            </span>
+          </div>
+          <button id="dockVoiceLangBtn" onclick="cycleVoiceLanguage()"
+            class="px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] font-extrabold shrink-0">
+            🌐 मराठी (mr-IN)
+          </button>
+        </div>
+
+        <!-- Primary Action Row: Hero Marathi Voice CTA + Calculator Drawer Toggle -->
+        <div class="grid grid-cols-12 gap-2">
+          <!-- HERO VOICE BILL BUTTON (8 Cols) -->
+          <button id="heroVoiceBillBtn" onclick="openVoicePanel()"
+            class="col-span-8 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 active:scale-[0.99] text-white shadow-md flex items-center justify-center gap-2.5 transition">
+            <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-base shrink-0">🎙️</span>
+            <div class="text-left leading-tight">
+              <div class="text-sm font-extrabold tracking-tight">बोला / Speak Bill</div>
+              <div class="text-[10px] text-rose-100 font-medium">मराठी • हिंदी • English</div>
+            </div>
+          </button>
+
+          <!-- TOGGLEABLE CALCULATOR DRAWER TRIGGER (4 Cols) -->
+          <button id="toggleCalcDrawerBtn" onclick="toggleCalculatorDrawer()"
+            class="col-span-4 py-2.5 px-2 rounded-2xl bg-stone-800 hover:bg-stone-900 active:scale-[0.98] text-white shadow-md flex flex-col items-center justify-center gap-0.5 transition border border-stone-700">
+            <span class="text-base leading-none">🧮</span>
+            <span class="text-[11px] font-extrabold tracking-tight">Calculator</span>
+            <span class="text-[9px] text-stone-300 font-medium">Rate / 250g</span>
+          </button>
+        </div>
+
+        <!-- STICKY GREEN TOTAL -> DONE BAR -->
+        <button id="doneCheckoutBtn" onclick="openCheckoutSheet()"
+          class="w-full py-3 px-4 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-extrabold flex items-center justify-between shadow-lg transition">
+          <div class="flex items-center gap-2">
+            <span class="text-xs uppercase tracking-wider text-emerald-200">TOTAL</span>
+            <span id="stickyTotalDisplay" class="font-mono-num text-xl font-extrabold">₹0.00</span>
+            <span id="stickyItemCount" class="text-[11px] bg-emerald-900/70 px-2 py-0.5 rounded-full text-emerald-100">0 items</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-white text-emerald-900 px-3 py-1.5 rounded-xl text-sm font-extrabold shadow-xs">
+            <span>DONE</span>
+            <span>→</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- SLIDE-UP CALCULATOR DRAWER (Hidden until merchant taps it)          -->
+      <!-- =================================================================== -->
+      <div id="calculatorDrawerBackdrop" onclick="closeCalculatorDrawer()" class="hidden absolute inset-0 bg-black/45 z-30"></div>
+      <div id="calculatorDrawer" class="hidden absolute inset-x-0 bottom-0 bg-stone-100 rounded-t-3xl shadow-2xl border-t border-stone-300 z-40 p-3 animate-sheet-up">
+        <!-- Drawer Handle & Header -->
+        <div class="flex items-center justify-between px-1 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold text-stone-800">🧮 Quick Calculator & Loose Weights</span>
+          </div>
+          <button onclick="closeCalculatorDrawer()" class="px-2.5 py-1 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-extrabold">
+            ✕ Hide
+          </button>
+        </div>
+
+        <!-- Classic LCD Display -->
+        <div class="lcd-screen rounded-xl px-3 py-2 mb-2 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-[11px] font-bold text-stone-800/80">
+            <span id="lcdModeHint" class="truncate">RATE MODE • Enter ₹ & tap weight or + ADD</span>
+            <span id="lcdSelectedItemTag" class="font-mono-num bg-stone-900/10 px-1.5 py-0.2 rounded text-[10px]">Item 1</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2 mt-0.5">
+            <span id="lcdExpression" class="font-mono-num text-xs text-stone-800/75 truncate">0</span>
+            <span id="lcdMainValue" class="font-mono-num text-2xl font-extrabold text-stone-950 tracking-tight">₹0</span>
+          </div>
+        </div>
+
+        <!-- Loose-Weight Shortcuts -->
+        <div class="grid grid-cols-4 gap-1.5 mb-2">
+          <button onclick="applyLooseWeight(0.1, '100g')"
+            class="py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-950 font-mono-num text-xs font-extrabold border border-amber-300 transition">
+            100g
+          </button>
+          <button onclick="applyLooseWeight(0.25, '250g')"
+            class="py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-950 font-mono-num text-xs font-extrabold border border-amber-300 transition">
+            250g
+          </button>
+          <button onclick="applyLooseWeight(0.5, '500g')"
+            class="py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-950 font-mono-num text-xs font-extrabold border border-amber-300 transition">
+            500g
+          </button>
+          <button onclick="applyLooseWeight(1.0, '1kg')"
+            class="py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-950 font-mono-num text-xs font-extrabold border border-amber-300 transition">
+            1kg
+          </button>
+        </div>
+
+        <!-- 4x4 Tactile Keypad with Backspace Key -->
+        <div class="grid grid-cols-4 gap-1.5">
+          <button onclick="handleCalcClear()"
+            class="keypad-btn py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-extrabold text-sm border border-rose-200">
+            C / AC
+          </button>
+          <button onclick="handleCalcBackspace()" title="Backspace (Delete last digit)"
+            class="keypad-btn py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-extrabold text-base border border-amber-300 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+              <line x1="18" y1="9" x2="12" y2="15"></line>
+              <line x1="12" y1="9" x2="18" y2="15"></line>
+            </svg>
+          </button>
+          <button onclick="handleCalcNegativeToggle()"
+            class="keypad-btn py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-mono-num font-extrabold text-base">
+            −
+          </button>
+          <button onclick="handleCalcMultiply()"
+            class="keypad-btn py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-mono-num font-extrabold text-lg">
+            ×
+          </button>
+
+          <button onclick="handleDigit('7')" class="keypad-btn py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-900 font-mono-num font-extrabold text-lg">7</button>
+          <button onclick="handleDigit('8')" class="keypad-btn py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-900 font-mono-num font-extrabold text-lg">8</button>
+          <button onclick="handleDigit('9')" class="keypad-btn py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-900 font-mono-num font-extrabold text-lg">9</button>
+          <button onclick="handleAddLine()"
+            class="keypad-btn row-span-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex flex-col items-center justify-center leading-tight">
+            <span class="text-lg font-mono-num">+</span>
+            <span>ADD</span>
+          </button>
+
+          <button onclick="handleDigit('4')" class="keypad-btn py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-900 font-mono-num font-extrabold text-lg">4</button>
+          <button onclick="handleDigit('5')" class="keypad-btn py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-900 font-mono-num font-extrabold text-lg">5</button>
+          <button onclick="handleDigit('6')" class="keypad-btn py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-900 font-mono-num font-extrabold text-lg">6</button>
+
+          <button onclick="handleDigit('1')" class="keypad-btn py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-900 font-mono-num font-extrabold text-lg">1</button>
+          <button onclick="handleDigit('2')" class="keypad-btn py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-900 font-mono-num font-extrabold text-lg">2</button>
+          <button onclick="handleDigit('3')" class="keypad-btn py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-900 font-mono-num font-extrabold text-lg">3</button>
+          <button onclick="closeCalculatorDrawer()"
+            class="keypad-btn row-span-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold text-xs flex flex-col items-center justify-center">
+            <span>Done</span>
+            <span>✓</span>
+          </button>
+
+          <button onclick="handleDigit('0')" class="keypad-btn py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-900 font-mono-num font-extrabold text-lg">0</button>
+          <button onclick="handleDigit('00')" class="keypad-btn py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-900 font-mono-num font-extrabold text-base">00</button>
+          <button onclick="handleDigit('.')" class="keypad-btn py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-900 font-mono-num font-extrabold text-lg">.</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: AAJ KA HISAAB (DAYBOOK)                                     -->
+    <!-- ===================================================================== -->
+    <section id="hisaabScreen" class="hidden flex-1 flex-col min-h-0 overflow-y-auto thin-scroll p-3 gap-3 bg-stone-100">
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="bg-white p-3 rounded-2xl border border-stone-200 shadow-xs">
+          <div class="text-[11px] font-bold text-stone-500 uppercase">Total Sales (आज)</div>
+          <div id="statTotalSales" class="font-mono-num text-xl font-extrabold text-emerald-800 mt-0.5">₹0.00</div>
+          <div id="statBillCountText" class="text-[11px] text-stone-400 mt-0.5">0 completed bills</div>
+        </div>
+        <div class="bg-white p-3 rounded-2xl border border-stone-200 shadow-xs">
+          <div class="text-[11px] font-bold text-stone-500 uppercase">Cash in Drawer</div>
+          <div id="statCashSales" class="font-mono-num text-xl font-extrabold text-stone-900 mt-0.5">₹0.00</div>
+          <div class="text-[11px] text-emerald-600 font-semibold mt-0.5">Physical cash</div>
+        </div>
+        <div class="bg-white p-3 rounded-2xl border border-stone-200 shadow-xs">
+          <div class="text-[11px] font-bold text-stone-500 uppercase">UPI Received</div>
+          <div id="statUpiSales" class="font-mono-num text-lg font-extrabold text-indigo-700 mt-0.5">₹0.00</div>
+          <div class="text-[11px] text-stone-400 mt-0.5">QR / Digital</div>
+        </div>
+        <div class="bg-white p-3 rounded-2xl border border-stone-200 shadow-xs">
+          <div class="text-[11px] font-bold text-stone-500 uppercase">Udhaar Given</div>
+          <div id="statUdhaarSales" class="font-mono-num text-lg font-extrabold text-amber-700 mt-0.5">₹0.00</div>
+          <div class="text-[11px] text-stone-400 mt-0.5">Khata credit</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-stone-600">Recent Bills</h2>
+        <button hidden style="display:none" onclick="resetDemoData()" class="text-[11px] font-bold text-rose-600 hover:underline">Reset Demo</button>
+      </div>
+
+      <div id="daybookList" class="flex flex-col gap-2 pb-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: OWNER PROFILE & MASTER RATE LIST (⚙️ RATE LIST)              -->
+    <!-- ===================================================================== -->
+    <section id="ownerScreen" class="hidden flex-1 flex-col min-h-0 overflow-hidden bg-stone-100">
+      <!-- Shop Profile Card (Editable + Re-open Onboarding Wizard) -->
+      <div class="bg-emerald-950 text-white px-3.5 py-2.5 shrink-0 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs">🏪</span>
+            <h2 id="ownerCardShopName" class="text-xs font-extrabold tracking-tight truncate">Shree Ganesh Kirana</h2>
+          </div>
+          <p id="ownerCardSubtext" class="text-[10px] text-emerald-300 mt-0.5 truncate">
+            Owner: Rajesh Patil • 📱 9823012345 • UPI: 
+          </p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openShopOnboardingModal()"
+            class="px-2 py-1 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-emerald-50 border border-emerald-600 text-[10px] font-extrabold transition">
+            ✏️ Edit Shop
+          </button>
+          <button onclick="toggleNewRateItemForm()"
+            class="px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-[11px] font-extrabold shadow-xs transition">
+            + Item
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Add New Item Form -->
+      <div id="newRateItemForm" class="hidden bg-amber-50 border-b border-amber-200 px-3 py-2.5 shrink-0 space-y-2">
+        <div class="text-[11px] font-extrabold text-amber-950">Add New Item to Predefined Rate List</div>
+        <div class="grid grid-cols-12 gap-1.5">
+          <input id="newRateItemName" type="text" placeholder="Item Name (e.g. Rava / रवा)"
+            class="col-span-6 px-2.5 py-1.5 text-xs font-semibold bg-white border border-amber-300 rounded-lg focus:outline-none focus:border-emerald-600" />
+          <input id="newRateItemPrice" type="number" step="0.5" placeholder="Rate ₹"
+            class="col-span-3 px-2 py-1.5 text-xs font-mono-num font-bold bg-white border border-amber-300 rounded-lg focus:outline-none focus:border-emerald-600" />
+          <select id="newRateItemUnit"
+            class="col-span-3 px-1.5 py-1.5 text-xs font-bold bg-white border border-amber-300 rounded-lg focus:outline-none">
+            <option value="kg">/ kg</option>
+            <option value="L">/ L</option>
+            <option value="pc">/ pc</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <input id="newRateItemAlias" type="text" placeholder="Marathi / Hinglish aliases (e.g. rava, suji, रवा)"
+            class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-amber-300 rounded-lg focus:outline-none focus:border-emerald-600" />
+          <button onclick="saveNewRateItem()"
+            class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold">
+            Save
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Filter inside Rate List -->
+      <div class="px-3 py-2 bg-white border-b border-stone-200 flex items-center justify-between gap-2 shrink-0">
+        <input id="rateListSearchInput" type="text" oninput="renderOwnerRateList()"
+          placeholder="Search master rate list (साखर, डाळ, तेल...)"
+          class="flex-1 px-3 py-1.5 text-xs bg-stone-100 border border-stone-300 rounded-xl focus:outline-none focus:border-emerald-600 focus:bg-white" />
+        <span id="rateListTotalBadge" class="text-[11px] font-mono-num font-bold text-stone-500 shrink-0">0 items</span>
+      </div>
+
+      <!-- Scrollable Predefined Items & Rates List -->
+      <div id="ownerRateListContainer" class="flex-1 overflow-y-auto thin-scroll divide-y divide-stone-200 bg-white px-3 py-1">
+        <!-- Populated dynamically via renderOwnerRateList() -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: INSTANT CHECKOUT & SHARE BOTTOM SHEET                        -->
+    <!-- ===================================================================== -->
+    <div id="checkoutBackdrop" onclick="closeCheckoutSheet()" class="hidden absolute inset-0 bg-black/50 z-40 transition-opacity"></div>
+    <div id="checkoutSheet" class="hidden absolute inset-x-0 bottom-0 bg-white rounded-t-3xl shadow-2xl z-50 max-h-[88%] flex flex-col overflow-hidden animate-sheet-up">
+      <div class="w-10 h-1 bg-stone-300 rounded-full mx-auto mt-2.5 mb-1 shrink-0"></div>
+
+      <div class="px-4 pb-2.5 border-b border-stone-200 flex items-center justify-between shrink-0">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Bill Summary</span>
+          <div class="flex items-baseline gap-2">
+            <span id="sheetGrandTotal" class="font-mono-num text-2xl font-extrabold text-emerald-800">₹0.00</span>
+            <span id="sheetBillMeta" class="text-xs text-stone-500 font-medium">0 items</span>
+          </div>
+        </div>
+        <button onclick="closeCheckoutSheet()" class="p-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 text-sm font-bold">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto thin-scroll flex flex-col gap-3.5">
+        <div>
+          <label class="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-1.5">Payment Mode</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="payModeCashBtn" onclick="selectPaymentMode('CASH')"
+              class="py-2.5 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 font-extrabold text-xs flex flex-col items-center gap-0.5 transition">
+              <span class="text-base">💵</span><span>Cash</span>
+            </button>
+            <button id="payModeUpiBtn" onclick="selectPaymentMode('UPI')"
+              class="py-2.5 px-2 rounded-xl border-2 border-stone-200 bg-white text-stone-700 font-bold text-xs flex flex-col items-center gap-0.5 transition">
+              <span class="text-base">📲</span><span>UPI QR</span>
+            </button>
+            <button id="payModeUdhaarBtn" onclick="selectPaymentMode('UDHAAR')"
+              class="py-2.5 px-2 rounded-xl border-2 border-stone-200 bg-white text-stone-700 font-bold text-xs flex flex-col items-center gap-0.5 transition">
+              <span class="text-base">📒</span><span>Udhaar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cash Change Panel -->
+        <div id="cashSection" class="bg-stone-50 p-3 rounded-2xl border border-stone-200">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-stone-700">Cash Given by Customer</span>
+            <button onclick="setCashGiven(0)" class="text-[11px] text-stone-400 hover:text-stone-700 font-semibold">Clear</button>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5 mb-2.5">
+            <button onclick="setExactCash()" class="py-1.5 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px] border border-emerald-300">Exact</button>
+            <button onclick="setCashGiven(100)" class="py-1.5 rounded-lg bg-white hover:bg-stone-100 font-mono-num font-bold text-xs border border-stone-300">₹100</button>
+            <button onclick="setCashGiven(200)" class="py-1.5 rounded-lg bg-white hover:bg-stone-100 font-mono-num font-bold text-xs border border-stone-300">₹200</button>
+            <button onclick="setCashGiven(500)" class="py-1.5 rounded-lg bg-white hover:bg-stone-100 font-mono-num font-bold text-xs border border-stone-300">₹500</button>
+            <button onclick="setCashGiven(2000)" class="py-1.5 rounded-lg bg-white hover:bg-stone-100 font-mono-num font-bold text-xs border border-stone-300">₹2000</button>
+          </div>
+          <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-stone-200">
+            <span class="text-xs font-semibold text-stone-500">Return Change:</span>
+            <span id="returnChangeText" class="font-mono-num text-base font-extrabold text-stone-800">₹0.00</span>
+          </div>
+        </div>
+
+        <!-- UPI QR Panel -->
+        <div id="upiSection" class="hidden bg-indigo-50/70 p-3 rounded-2xl border border-indigo-200 flex flex-col items-center text-center">
+          <div class="text-xs font-extrabold text-indigo-950 mb-1">Scan & Pay via Any UPI App</div>
+          <div id="upiQrBox" class="bg-white p-2.5 rounded-xl border border-indigo-200 shadow-xs my-1"></div>
+          <div id="upiIdDisplay" class="font-mono-num text-[11px] font-bold text-indigo-800 mt-1">UPI: </div>
+        </div>
+
+        <!-- Udhaar Panel -->
+        <div id="udhaarSection" class="hidden bg-amber-50 p-3 rounded-2xl border border-amber-200 flex flex-col gap-2">
+          <div class="text-xs font-extrabold text-amber-950">Customer Khata Details</div>
+          <input id="udhaarNameInput" type="text" placeholder="Customer Name (e.g. Ramesh Kulkarni)"
+            class="w-full px-3 py-2 text-xs bg-white border border-amber-300 rounded-xl focus:outline-none focus:border-amber-600" />
+          <input id="udhaarPhoneInput" type="tel" placeholder="Mobile Number (Optional)"
+            class="w-full px-3 py-2 text-xs font-mono-num bg-white border border-amber-300 rounded-xl focus:outline-none focus:border-amber-600" />
+        </div>
+
+        <!-- Receipt Actions -->
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="openThermalPreview()"
+            class="py-2.5 px-3 rounded-xl bg-stone-800 hover:bg-stone-900 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition">
+            <span>🖨️</span><span>58mm Thermal Slip</span>
+          </button>
+          <button onclick="openWhatsAppPreview()"
+            class="py-2.5 px-3 rounded-xl bg-[#128C7E] hover:bg-[#0e7266] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition">
+            <span>📲</span><span>WhatsApp Bill</span>
+          </button>
+        </div>
+
+        <button onclick="completeAndNewBill()"
+          class="w-full py-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg transition">
+          ✓ Save & Start New Bill
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: MARATHI & HINGLISH VOICE BILLING MODAL                       -->
+    <!-- ===================================================================== -->
+    <div id="voiceModal" class="hidden absolute inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-3">
+      <div class="bg-white rounded-3xl w-full max-w-sm p-4 shadow-2xl animate-sheet-up flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping"></span>
+            <h3 class="text-sm font-extrabold text-stone-900">बोला / Speak Bill (मराठी • Hinglish)</h3>
+          </div>
+          <button onclick="closeVoicePanel()" class="p-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-bold">✕</button>
+        </div>
+
+        <!-- Sandboxed Iframe Mic Warning Banner (Shown automatically when embedded in preview) -->
+        <div id="sandboxMicNotice" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-2.5 text-[11px] text-amber-950 leading-snug">
+          <div class="font-extrabold flex items-center justify-between gap-1 mb-1">
+            <span>⚠️ Preview Box Blocks Hardware Mic</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="downloadStandaloneApp()"
+                class="px-2 py-0.5 rounded-lg bg-emerald-700 text-white text-[10px] font-extrabold shadow-2xs">
+                📥 Download HTML
+              </button>
+              <button onclick="openStandaloneTab()"
+                class="px-2 py-0.5 rounded-lg bg-amber-800 text-white text-[10px] font-extrabold shadow-2xs">
+                ↗ Full Tab
+              </button>
+            </div>
+          </div>
+          Browser security blocks mic access inside embedded chat frames. Tap <b>📥 Download HTML</b> and open in Chrome to test with your own voice, or tap <b>▶ Demo Mic</b> below right now!
+        </div>
+
+        <!-- Mic Controls + Demo Mic Simulator -->
+        <div class="bg-rose-50/80 border border-rose-200 rounded-2xl p-3 flex flex-col items-center text-center">
+          <div class="flex items-center gap-3 my-1">
+            <button id="micPulseBtn" onclick="toggleSpeechRecognition()"
+              class="w-14 h-14 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-2xl shadow-lg transition">
+              🎙️
+            </button>
+            <button id="demoMicStreamBtn" onclick="runSimulatedVoiceStream()"
+              class="px-3 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white text-xs font-extrabold shadow-md flex items-center gap-1.5 transition">
+              <span>▶</span>
+              <span>Demo Mic</span>
+            </button>
+          </div>
+          <div id="voiceStatusLabel" class="text-xs font-extrabold text-rose-950 mt-1">
+            Tap 🎙️ to speak in Marathi or ▶ Demo Mic to test
+          </div>
+          <div id="voiceLiveTranscript"
+            class="w-full mt-2 min-h-[44px] bg-white rounded-xl border border-rose-200 px-3 py-2 text-xs font-mono-num text-stone-800 text-left">
+            "साखर दोन किलो चहापत्ती पाव किलो पोहे पाच किलो..."
+          </div>
+        </div>
+
+        <!-- One-Tap Marathi & Hinglish Voice Presets -->
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-stone-500 mb-1.5">
+            1-Tap Marathi / Hinglish Voice Phrases (Test Instantly)
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <button onclick="simulateVoiceCommand('साखर दोन किलो चहापत्ती पाव किलो पोहे पाच किलो शेंगदाणे एक किलो बिल बनवा')"
+              class="text-left px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-semibold text-emerald-950 transition">
+              🇮🇳 "साखर दोन किलो, चहापत्ती पाव किलो, पोहे पाच किलो, शेंगदाणे एक किलो, <b>बिल बनवा</b>"
+            </button>
+            <button onclick="simulateVoiceCommand('Sakhar 2 kilo chai patti 2 kilo pohe 5 kg shengdane 1 keji now generate bill')"
+              class="text-left px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 text-[11px] font-semibold text-stone-800 transition">
+              🗣️ "Sakhar 2 kilo chai patti 2 kilo pohe 5 kg shengdane 1 keji <b>now generate bill</b>"
+            </button>
+            <button onclick="simulateVoiceCommand('तूर डाळ दीड किलो तेल एक लिटर गूळ अर्धा किलो दहा रुपयांचे जिरे')"
+              class="text-left px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 text-[11px] font-semibold text-stone-800 transition">
+              ⚖️ "तूर डाळ दीड किलो, तेल एक लिटर, गूळ अर्धा किलो, दहा रुपयांचे जिरे"
+            </button>
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button onclick="closeVoicePanel()" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs">
+            Cancel
+          </button>
+          <button onclick="applyCurrentTranscript()"
+            class="flex-1 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs shadow-sm">
+            ✓ Add to Bill
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: DISCOUNT MODAL                                               -->
+    <!-- ===================================================================== -->
+    <div id="discountModal" class="hidden absolute inset-0 bg-black/55 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl w-full max-w-xs p-4 shadow-2xl animate-pop-in">
+        <h3 class="text-sm font-extrabold text-stone-900 mb-2">Apply Bill Discount</h3>
+        <div class="grid grid-cols-2 gap-1.5 mb-2.5">
+          <button id="discTypeFlatBtn" onclick="setDiscountType('FLAT')" class="py-1.5 rounded-lg bg-emerald-700 text-white font-bold text-xs">₹ Flat Off</button>
+          <button id="discTypePctBtn" onclick="setDiscountType('PERCENT')" class="py-1.5 rounded-lg bg-stone-100 text-stone-700 font-bold text-xs">% Percent Off</button>
+        </div>
+        <input id="discountValueInput" type="number" inputmode="decimal" placeholder="Enter value (e.g. 10)"
+          class="w-full px-3 py-2 text-base font-mono-num font-bold border border-stone-300 rounded-xl mb-3 focus:outline-none focus:border-emerald-600" />
+        <div class="flex gap-2">
+          <button onclick="clearDiscount()" class="flex-1 py-2 rounded-xl bg-stone-100 text-stone-700 font-bold text-xs">Remove</button>
+          <button onclick="applyDiscount()" class="flex-1 py-2 rounded-xl bg-emerald-700 text-white font-bold text-xs">Apply</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: 58MM THERMAL RECEIPT PREVIEW                                 -->
+    <!-- ===================================================================== -->
+    <div id="thermalModal" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+      <div class="bg-stone-200 rounded-2xl w-full max-w-xs p-4 shadow-2xl flex flex-col gap-3 animate-pop-in">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-stone-700 uppercase">58mm Thermal Slip Preview</span>
+          <button onclick="closeThermalModal()" class="text-stone-500 hover:text-stone-900 font-bold text-sm">✕</button>
+        </div>
+        <div id="thermalPaperContent" class="thermal-receipt bg-stone-50 p-3.5 pb-5 font-mono-num text-[11px] leading-relaxed text-stone-900 shadow-md max-h-80 overflow-y-auto"></div>
+        <button onclick="triggerMockPrint()" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs shadow-sm">
+          🖨️ Send to Bluetooth Printer
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 5: WHATSAPP TEXT RECEIPT PREVIEW                                -->
+    <!-- ===================================================================== -->
+    <div id="whatsappModal" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl w-full max-w-xs p-4 shadow-2xl flex flex-col gap-3 animate-pop-in">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-[#128C7E] uppercase">WhatsApp Customer Receipt</span>
+          <button onclick="closeWhatsAppModal()" class="text-stone-500 hover:text-stone-900 font-bold text-sm">✕</button>
+        </div>
+        <pre id="whatsappReceiptText" class="bg-[#e7ffdb] p-3 rounded-xl text-[11px] font-sans whitespace-pre-wrap text-stone-900 border border-emerald-200 max-h-72 overflow-y-auto leading-relaxed"></pre>
+        <button onclick="copyWhatsAppBill()" class="w-full py-2.5 rounded-xl bg-[#128C7E] text-white font-bold text-xs shadow-sm">
+          📋 Copy & Share on WhatsApp
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 6: VERSION v2.4 CHANGELOG MODAL                                 -->
+    <!-- ===================================================================== -->
+    <div id="changelogModal" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl w-full max-w-xs p-4 shadow-2xl animate-pop-in">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="font-mono-num text-xs font-extrabold bg-amber-400 text-emerald-950 px-2 py-0.5 rounded">v2.4</span>
+            <h3 class="text-sm font-extrabold text-stone-900">Rush-Hour Billing (v2.4)</h3>
+          </div>
+          <button onclick="closeChangelogModal()" class="text-stone-400 hover:text-stone-700 font-bold">✕</button>
+        </div>
+        <ul class="text-xs text-stone-700 space-y-2 my-3 leading-snug">
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-600 font-bold">✓</span>
+            <span><b>Rush-Hour Multi-Bill Hold (⏸ Hold):</b> Park an ongoing customer bill in 1 tap, serve the next buyer immediately, and tap the held pill to resume anytime.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-600 font-bold">✓</span>
+            <span><b>Live Speak Back (🔊 Speak Back):</b> Listen to generated bill items and totals right from the bill bar so you can verify and edit quantities on the spot.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-600 font-bold">✓</span>
+            <span><b>Clean "Calculator" Branding & Welcome Greeting:</b> Renamed keypad drawer to Calculator and added a warm Marathi/English greeting on the home screen.</span>
+          </li>
+        </ul>
+        <button onclick="closeChangelogModal()" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs">
+          Got It • Start Billing
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 7: 1-TIME SHOP PROFILE ONBOARDING WIZARD                        -->
+    <!-- ===================================================================== -->
+    <div id="shopOnboardingModal" class="hidden absolute inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl w-full max-w-sm p-4 shadow-2xl animate-pop-in flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full">
+              1-Time Store Setup
+            </span>
+            <h3 class="text-base font-extrabold text-stone-900 mt-1">आपल्या दुकानाची माहिती भरा</h3>
+          </div>
+          <button onclick="skipShopOnboarding()" class="text-xs font-bold text-stone-400 hover:text-stone-700 px-2 py-1">
+            Skip →
+          </button>
+        </div>
+
+        <p class="text-[11px] text-stone-500 leading-snug -mt-1">
+          This prints your Shop Name & UPI QR automatically on every customer bill and WhatsApp receipt.
+        </p>
+
+        <div class="space-y-2.5">
+          <div>
+            <label class="text-[11px] font-extrabold text-stone-700 block mb-0.5">Shop Name (दुकानाचे नाव) *</label>
+            <input id="obShopName" type="text" placeholder="e.g. Shree Ganesh Kirana Stores"
+              class="w-full px-3 py-2 text-xs font-bold bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-emerald-600 focus:bg-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-extrabold text-stone-700 block mb-0.5">Owner Name (मालक)</label>
+              <input id="obOwnerName" type="text" placeholder="e.g. Rajesh Patil"
+                class="w-full px-3 py-2 text-xs font-semibold bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+            <div>
+              <label class="text-[11px] font-extrabold text-stone-700 block mb-0.5">Mobile Number</label>
+              <input id="obMobile" type="tel" maxlength="10" placeholder="98230XXXXX"
+                class="w-full px-3 py-2 text-xs font-mono-num font-bold bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-extrabold text-stone-700 block mb-0.5">Village / City (गाव/शहर)</label>
+              <input id="obCity" type="text" placeholder="e.g. Manwath"
+                class="w-full px-3 py-2 text-xs font-semibold bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+            <div>
+              <label class="text-[11px] font-extrabold text-stone-700 block mb-0.5">Shop UPI ID (QR साठी)</label>
+              <input id="obUpiId" type="text" placeholder="e.g. shop@ybl"
+                class="w-full px-3 py-2 text-xs font-mono-num font-bold bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <button onclick="saveShopOnboardingProfile()"
+          class="w-full py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg transition mt-1">
+          ✓ Save & Start Billing (बिलिंग सुरू करा)
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 8: ANDROID HOME-SCREEN PWA INSTALL GUIDE MODAL                  -->
+    <!-- ===================================================================== -->
+    <div id="pwaInstallModal" class="hidden absolute inset-0 bg-black/65 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl w-full max-w-xs p-4 shadow-2xl animate-pop-in flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">📲</span>
+            <h3 class="text-sm font-extrabold text-stone-900">Install on Android Home Screen</h3>
+          </div>
+          <button onclick="closePwaInstallModal()" class="text-stone-400 hover:text-stone-700 font-bold">✕</button>
+        </div>
+        <p class="text-xs text-stone-600 leading-relaxed">
+          Install <b>BolBill Kirana</b> directly onto your shop phone so it opens full-screen without internet and remembers all rates:
+        </p>
+        <ol class="text-xs text-stone-800 space-y-2 bg-stone-50 p-3 rounded-2xl border border-stone-200">
+          <li><b>1.</b> Open this link in <b>Google Chrome</b> on Android (over <code>https://</code>).</li>
+          <li><b>2.</b> Tap the <b>⋮ (3 dots)</b> menu at the top-right of Chrome.</li>
+          <li><b>3.</b> Tap <b>"Add to Home screen"</b> or <b>"Install app"</b>.</li>
+        </ol>
+        <div class="flex gap-2">
+          <button onclick="downloadStandaloneApp(); closePwaInstallModal();"
+            class="flex-1 py-2.5 rounded-xl bg-stone-800 text-white font-bold text-xs">
+            📥 Download HTML
+          </button>
+          <button id="nativeInstallTriggerBtn" onclick="runNativeInstallPrompt()"
+            class="flex-1 py-2.5 rounded-xl bg-emerald-700 text-white font-extrabold text-xs">
+            ✓ Install Now
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST FEEDBACK -->
+    <div id="toastBanner" class="hidden absolute top-16 left-1/2 -translate-x-1/2 bg-stone-900/95 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-lg z-50 whitespace-nowrap">
+      Saved
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION LOGIC (OFFLINE-FIRST + MARATHI VOICE + RUSH-HOUR HOLD)      -->
+  <!-- ======================================================================= -->
+  <script>
+    const APP_VERSION = 'v2.4';
+    const STORAGE_KEYS = {
+      ITEMS: 'kirana_qb_items_v2',
+      BILLS: 'kirana_qb_bills_v2',
+      HELD: 'kirana_qb_held_v2',
+      COUNTER: 'kirana_qb_counter_v2',
+      SOUND: 'kirana_qb_sound_v2',
+      LANG: 'kirana_qb_lang_v2',
+      PROFILE: 'kirana_qb_profile_v2'
+    };
+
+    const DEFAULT_PROFILE = {
+      shopName: '',
+      ownerName: '',
+      mobile: '',
+      city: '',
+      upiId: '',
+      onboarded: false
+    };
+
+    // Pre-seeded Marathi + Hinglish kirana catalog (rates in paise)
+    const DEFAULT_ITEMS = [
+      { id: 'itm_1', name: 'Sakhar (Sugar)', alias: 'साखर sakhar sugar chini', rate: 4400, unit: 'kg', usage: 24 },
+      { id: 'itm_2', name: 'Chai Patti (Tea)', alias: 'चहापत्ती चहा पत्ती chai patti chaha patti tea', rate: 48000, unit: 'kg', usage: 19 },
+      { id: 'itm_3', name: 'Pohe (Poha)', alias: 'पोहे pohe poha kande pohe', rate: 6000, unit: 'kg', usage: 21 },
+      { id: 'itm_4', name: 'Shengdana (Peanuts)', alias: 'शेंगदाणे शेंगदाणा shengdana shengdane groundnut', rate: 14000, unit: 'kg', usage: 17 },
+      { id: 'itm_5', name: 'Toor Dal', alias: 'तूर डाळ तुर डाळ toor dal tur dal', rate: 16000, unit: 'kg', usage: 18 },
+      { id: 'itm_6', name: 'Sunflower Oil (1L)', alias: 'तेल गोडतेल tel oil', rate: 15000, unit: 'L', usage: 15 },
+      { id: 'itm_7', name: 'Chakki Atta (1kg)', alias: 'पीठ गव्हाचे पीठ atta pith gehu', rate: 4200, unit: 'kg', usage: 14 },
+      { id: 'itm_8', name: 'Jeera (Cumin)', alias: 'जिरे जिरं jeera jire cumin', rate: 40000, unit: 'kg', usage: 12 },
+      { id: 'itm_9', name: 'Gul (Jaggery)', alias: 'गूळ गुळ gul jaggery', rate: 6000, unit: 'kg', usage: 11 },
+      { id: 'itm_10', name: 'Parle-G Biscuit', alias: 'बिस्कीट पार्ले बिस्किट parle biscuit', rate: 1000, unit: 'pc', usage: 28 },
+      { id: 'itm_11', name: 'Milk Pouch (500ml)', alias: 'दूध दुध doodh dudh milk', rate: 3000, unit: 'pc', usage: 30 },
+      { id: 'itm_12', name: 'Tata Salt (1kg)', alias: 'मीठ मिठ namak meeth salt', rate: 2800, unit: 'pc', usage: 16 }
+    ];
+
+    let catalogItems = [];
+    let savedBills = [];
+    let heldBills = [];
+    let shopProfile = { ...DEFAULT_PROFILE };
+    let nextBillNumber = 103;
+    let soundEnabled = true;
+
+    let currentBillItems = [];
+    let expandedLineId = null;
+    let undoStack = [];
+    let redoStack = [];
+    let selectedCatalogItem = null;
+    let calcInputBuffer = '';
+    let calcPendingRate = null;
+    let isNegativeEntry = false;
+    let isRoundedOff = false;
+    let discountConfig = { type: 'FLAT', value: 0 };
+    let selectedPaymentMode = 'CASH';
+    let cashGivenPaise = 0;
+
+    let voiceLangIndex = 0;
+    const VOICE_LANGS = [
+      { code: 'mr-IN', label: '🌐 मराठी (mr-IN)' },
+      { code: 'en-IN', label: '🌐 Hinglish (en-IN)' },
+      { code: 'hi-IN', label: '🌐 हिंदी (hi-IN)' }
+    ];
+    let speechRecognition = null;
+    let isListeningVoice = false;
+    let demoStreamInterval = null;
+    let deferredInstallPrompt = null;
+
+    let audioCtx = null;
+    function playKeyClick(freq = 540, duration = 0.025) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function formatRupees(paise, showDecimals = true) {
+      const sign = paise < 0 ? '-' : '';
+      const absVal = Math.abs(paise) / 100;
+      return sign + '₹' + (showDecimals ? absVal.toFixed(2) : (absVal % 1 === 0 ? absVal.toFixed(0) : absVal.toFixed(2)));
+    }
+
+    function formatQtyDisplay(qty, unit) {
+      if (unit === 'kg' && qty < 1) return `${Math.round(qty * 1000)}g`;
+      if (unit === 'L' && qty < 1) return `${Math.round(qty * 1000)}ml`;
+      return `${Number(qty.toFixed(3))} ${unit}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function initApp() {
+      try {
+        const storedItems = localStorage.getItem(STORAGE_KEYS.ITEMS);
+        catalogItems = storedItems ? JSON.parse(storedItems) : [...DEFAULT_ITEMS];
+        if (!storedItems) localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(catalogItems));
+
+        const storedBills = localStorage.getItem(STORAGE_KEYS.BILLS);
+        if (storedBills) {
+          savedBills = JSON.parse(storedBills).filter(x => !['bill_101','bill_102'].includes(x.id));
+        } else {
+          savedBills = getSeedBills();
+          localStorage.setItem(STORAGE_KEYS.BILLS, JSON.stringify(savedBills));
+        }
+
+        const storedCounter = localStorage.getItem(STORAGE_KEYS.COUNTER);
+        if (storedCounter) nextBillNumber = parseInt(storedCounter, 10) || 103;
+
+        const storedSound = localStorage.getItem(STORAGE_KEYS.SOUND);
+        if (storedSound !== null) soundEnabled = storedSound === 'true';
+
+        const storedLang = localStorage.getItem(STORAGE_KEYS.LANG);
+        if (storedLang !== null) voiceLangIndex = parseInt(storedLang, 10) || 0;
+
+        const storedProfile = localStorage.getItem(STORAGE_KEYS.PROFILE);
+        if (storedProfile) {
+          shopProfile = { ...DEFAULT_PROFILE, ...JSON.parse(storedProfile) };
+        }
+
+        const storedHeld = localStorage.getItem(STORAGE_KEYS.HELD);
+        if (storedHeld) {
+          heldBills = JSON.parse(storedHeld);
+        }
+      } catch (err) {
+        catalogItems = [...DEFAULT_ITEMS];
+        savedBills = getSeedBills();
+      }
+
+      document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('dockVoiceLangBtn').textContent = VOICE_LANGS[voiceLangIndex].label;
+      try {
+        const d = JSON.parse(localStorage.getItem('bolbill_draft'));
+        if (d) { currentBillItems = d.items; discountConfig = d.discount; isRoundedOff = d.round; }
+      } catch (e) {}
+      setupAutocomplete();
+      setupKeyboardShortcuts();
+      registerPwaManifestAndWorker();
+      updateShopProfileUI();
+      updateLcdDisplay();
+      renderRunningBill();
+      updateHeaderAndDaybook();
+
+      if (!shopProfile.onboarded) {
+        setTimeout(() => openShopOnboardingModal(), 350);
+      }
+    }
+
+    function getSeedBills() { return []; }
+
+    function persistBillsAndCounter() {
+      localStorage.setItem(STORAGE_KEYS.BILLS, JSON.stringify(savedBills));
+      localStorage.setItem(STORAGE_KEYS.COUNTER, String(nextBillNumber));
+    }
+
+    function persistHeldBills() {
+      localStorage.setItem(STORAGE_KEYS.HELD, JSON.stringify(heldBills));
+    }
+
+    function getTimeBasedGreeting() {
+      const hr = new Date().getHours();
+      if (hr < 12) return { mr: 'शुभ सकाळ 🙏', en: 'Good Morning! Ready for fast counter billing.' };
+      if (hr < 17) return { mr: 'नमस्कार 🙏', en: 'Good Afternoon! Wishing you brisk sales today.' };
+      return { mr: 'शुभ संध्याकाळ 🙏', en: 'Good Evening! Ready for rush-hour billing.' };
+    }
+
+    function holdCurrentBill() {
+      if (currentBillItems.length === 0) return showToast('⚠️ Add items first before holding a bill');
+      playKeyClick(680, 0.04);
+      const totals = calculateBillTotals();
+      const heldEntry = {
+        id: 'hold_' + Date.now(),
+        billNumber: nextBillNumber,
+        items: JSON.parse(JSON.stringify(currentBillItems)),
+        discountConfig: { ...discountConfig },
+        isRoundedOff,
+        total: totals.total,
+        heldAt: Date.now()
+      };
+      heldBills.push(heldEntry);
+      persistHeldBills();
+
+      nextBillNumber = Math.max(nextBillNumber, ...savedBills.map(b => b.billNumber), ...heldBills.map(h => h.billNumber)) + 1;
+      persistBillsAndCounter();
+
+      currentBillItems = [];
+      expandedLineId = null;
+      discountConfig = { type: 'FLAT', value: 0 };
+      isRoundedOff = false;
+      undoStack = [];
+      redoStack = [];
+      resetCalcBuffer(true);
+      renderRunningBill();
+      updateHeaderAndDaybook();
+      showToast(`⏸ Bill #${heldEntry.billNumber} put on Hold • Started Bill #${nextBillNumber}`);
+    }
+
+    function resumeHeldBill(holdId) {
+      const idx = heldBills.findIndex(h => h.id === holdId);
+      if (idx === -1) return;
+      playKeyClick(760, 0.04);
+      const target = heldBills.splice(idx, 1)[0];
+
+      if (currentBillItems.length > 0) {
+        const totals = calculateBillTotals();
+        heldBills.push({
+          id: 'hold_' + Date.now(),
+          billNumber: nextBillNumber,
+          items: JSON.parse(JSON.stringify(currentBillItems)),
+          discountConfig: { ...discountConfig },
+          isRoundedOff,
+          total: totals.total,
+          heldAt: Date.now()
+        });
+      }
+
+      persistHeldBills();
+      nextBillNumber = target.billNumber;
+      persistBillsAndCounter();
+
+      currentBillItems = target.items;
+      discountConfig = target.discountConfig || { type: 'FLAT', value: 0 };
+      isRoundedOff = !!target.isRoundedOff;
+      expandedLineId = null;
+      undoStack = [];
+      redoStack = [];
+      resetCalcBuffer(true);
+      renderRunningBill();
+      updateHeaderAndDaybook();
+      showToast(`▶ Resumed Bill #${target.billNumber} (${target.items.length} items)`);
+    }
+
+    function renderHeldBillsBar() {
+      const bar = document.getElementById('heldBillsBar');
+      const pills = document.getElementById('heldBillsPills');
+      if (!bar || !pills) return;
+      if (heldBills.length === 0) {
+        bar.classList.add('hidden');
+        pills.innerHTML = '';
+        return;
+      }
+      bar.classList.remove('hidden');
+      pills.innerHTML = heldBills.map(h => `
+        <button type="button" onclick="resumeHeldBill('${h.id}')"
+          class="px-2.5 py-1 rounded-full bg-amber-200 hover:bg-amber-300 active:scale-95 text-amber-950 font-mono-num text-[11px] font-extrabold border border-amber-400 flex items-center gap-1 shrink-0 shadow-2xs transition">
+          <span>▶ #${h.billNumber}</span>
+          <span class="font-sans font-semibold text-amber-900">(${h.items.length})</span>
+          <span>${formatRupees(h.total, false)}</span>
+        </button>
+      `).join('');
+    }
+
+    function autoLearnItem(name, rate, unit) {
+      if (!name || name.startsWith('Item ') || name.startsWith('Return') || rate <= 0) return;
+      const existing = catalogItems.find(i => i.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.usage = (existing.usage || 1) + 1;
+        existing.rate = rate;
+      } else {
+        catalogItems.unshift({
+          id: 'itm_' + Date.now(), name, alias: name.toLowerCase(), rate, unit: unit || 'pc', usage: 1
+        });
+      }
+      localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(catalogItems));
+    }
+
+    function pushUndoSnapshot() {
+      undoStack.push(JSON.stringify(currentBillItems));
+      if (undoStack.length > 30) undoStack.shift();
+      redoStack = [];
+      updateUndoRedoButtons();
+    }
+
+    function undoBillAction() {
+      if (undoStack.length === 0) return;
+      playKeyClick(420, 0.03);
+      redoStack.push(JSON.stringify(currentBillItems));
+      currentBillItems = JSON.parse(undoStack.pop());
+      expandedLineId = null;
+      renderRunningBill();
+      updateHeaderAndDaybook();
+      showToast('↶ Undid last change');
+    }
+
+    function redoBillAction() {
+      if (redoStack.length === 0) return;
+      playKeyClick(620, 0.03);
+      undoStack.push(JSON.stringify(currentBillItems));
+      currentBillItems = JSON.parse(redoStack.pop());
+      expandedLineId = null;
+      renderRunningBill();
+      updateHeaderAndDaybook();
+      showToast('↷ Redid change');
+    }
+
+    function updateUndoRedoButtons() {
+      const uBtn = document.getElementById('undoBillBtn');
+      const rBtn = document.getElementById('redoBillBtn');
+      if (uBtn) uBtn.disabled = undoStack.length === 0;
+      if (rBtn) rBtn.disabled = redoStack.length === 0;
+    }
+
+    function updateShopProfileUI() {
+      const titleEl = document.getElementById('headerShopTitle');
+      if (titleEl) {
+        titleEl.textContent = shopProfile.city
+          ? `${shopProfile.shopName} • ${shopProfile.city}`
+          : shopProfile.shopName;
+      }
+      const ownerShopEl = document.getElementById('ownerCardShopName');
+      if (ownerShopEl) ownerShopEl.textContent = shopProfile.shopName;
+      const ownerSubEl = document.getElementById('ownerCardSubtext');
+      if (ownerSubEl) {
+        const parts = [];
+        if (shopProfile.ownerName) parts.push(`Owner: ${shopProfile.ownerName}`);
+        if (shopProfile.mobile) parts.push(`📱 ${shopProfile.mobile}`);
+        if (shopProfile.upiId) parts.push(`UPI: ${shopProfile.upiId}`);
+        ownerSubEl.textContent = parts.join(' • ') || 'Tap Edit Shop to set up store profile';
+      }
+      const upiDisplayEl = document.getElementById('upiIdDisplay');
+      if (upiDisplayEl) {
+        upiDisplayEl.textContent = `UPI: ${shopProfile.upiId || 'Not configured'}`;
+      }
+    }
+
+    function openShopOnboardingModal() {
+      document.getElementById('obShopName').value = shopProfile.shopName || '';
+      document.getElementById('obOwnerName').value = shopProfile.ownerName || '';
+      document.getElementById('obMobile').value = shopProfile.mobile || '';
+      document.getElementById('obCity').value = shopProfile.city || '';
+      document.getElementById('obUpiId').value = shopProfile.upiId || '';
+      document.getElementById('shopOnboardingModal').classList.remove('hidden');
+    }
+
+    function saveShopOnboardingProfile() {
+      const sName = document.getElementById('obShopName').value.trim();
+      if (!sName) return showToast('⚠️ Please enter your Shop Name');
+      shopProfile = {
+        shopName: sName,
+        ownerName: document.getElementById('obOwnerName').value.trim() || 'Shop Owner',
+        mobile: document.getElementById('obMobile').value.replace(/\D/g, '').slice(-10),
+        city: document.getElementById('obCity').value.trim(),
+        upiId: document.getElementById('obUpiId').value.trim(),
+        onboarded: true
+      };
+      localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(shopProfile));
+      updateShopProfileUI();
+      renderRunningBill();
+      document.getElementById('shopOnboardingModal').classList.add('hidden');
+      playKeyClick(840, 0.05);
+      showToast(`✅ Welcome, ${shopProfile.shopName}!`);
+    }
+
+    function skipShopOnboarding() {
+      shopProfile.onboarded = true;
+      localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(shopProfile));
+      document.getElementById('shopOnboardingModal').classList.add('hidden');
+    }
+
+    function registerPwaManifestAndWorker() {
+      try {
+        const manifest = {
+          name: `${shopProfile.shopName} • BolBill Kirana POS`,
+          short_name: 'BolBill POS',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#064e3b',
+          theme_color: '#064e3b',
+          description: 'Offline-first Marathi & Hinglish Voice Billing for Kirana Stores'
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(link);
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+        });
+      } catch (e) {}
+    }
+
+    function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        runNativeInstallPrompt();
+      } else {
+        document.getElementById('pwaInstallModal').classList.remove('hidden');
+      }
+    }
+
+    function closePwaInstallModal() {
+      document.getElementById('pwaInstallModal').classList.add('hidden');
+    }
+
+    async function runNativeInstallPrompt() {
+      if (!deferredInstallPrompt) {
+        showToast('ℹ️ Open via HTTPS in Chrome → Menu ⋮ → Add to Home Screen');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      closePwaInstallModal();
+      if (choice && choice.outcome === 'accepted') {
+        showToast('📲 Installing BolBill on Home Screen...');
+      }
+    }
+
+    function openCalculatorDrawer() {
+      playKeyClick(620, 0.03);
+      document.getElementById('calculatorDrawerBackdrop').classList.remove('hidden');
+      document.getElementById('calculatorDrawer').classList.remove('hidden');
+      updateLcdDisplay();
+    }
+
+    function closeCalculatorDrawer() {
+      document.getElementById('calculatorDrawerBackdrop').classList.add('hidden');
+      document.getElementById('calculatorDrawer').classList.add('hidden');
+    }
+
+    function toggleCalculatorDrawer() {
+      const drawer = document.getElementById('calculatorDrawer');
+      if (drawer.classList.contains('hidden')) openCalculatorDrawer();
+      else closeCalculatorDrawer();
+    }
+
+    function handleDigit(ch) {
+      playKeyClick(520);
+      if (ch === '.') {
+        if (calcInputBuffer.includes('.')) return;
+        calcInputBuffer = calcInputBuffer === '' ? '0.' : calcInputBuffer + '.';
+      } else if (ch === '00') {
+        if (calcInputBuffer === '' || calcInputBuffer === '0') return;
+        calcInputBuffer += '00';
+      } else {
+        if (calcInputBuffer === '0') calcInputBuffer = ch;
+        else if (calcInputBuffer.length < 9) calcInputBuffer += ch;
+      }
+      updateLcdDisplay();
+    }
+
+    function handleCalcBackspace() {
+      playKeyClick(460, 0.025);
+      if (calcInputBuffer.length > 0) {
+        calcInputBuffer = calcInputBuffer.slice(0, -1);
+      } else if (calcPendingRate !== null) {
+        calcInputBuffer = (calcPendingRate / 100).toString();
+        calcPendingRate = null;
+      } else if (isNegativeEntry) {
+        isNegativeEntry = false;
+      }
+      updateLcdDisplay();
+    }
+
+    function handleCalcNegativeToggle() {
+      playKeyClick(460);
+      isNegativeEntry = !isNegativeEntry;
+      updateLcdDisplay();
+    }
+
+    function handleCalcMultiply() {
+      playKeyClick(600);
+      if (selectedCatalogItem) {
+        calcPendingRate = selectedCatalogItem.rate;
+        calcInputBuffer = '';
+        updateLcdDisplay();
+        return;
+      }
+      const typedVal = parseFloat(calcInputBuffer);
+      if (!isNaN(typedVal) && typedVal > 0) {
+        calcPendingRate = Math.round(typedVal * 100);
+        calcInputBuffer = '';
+        updateLcdDisplay();
+      }
+    }
+
+    function handleCalcClear() {
+      playKeyClick(380, 0.04);
+      if (calcInputBuffer !== '' || calcPendingRate !== null || isNegativeEntry) {
+        resetCalcBuffer(false);
+        showToast('Entry cleared');
+      } else if (currentBillItems.length > 0) {
+        pushUndoSnapshot();
+        currentBillItems = [];
+        expandedLineId = null;
+        discountConfig = { type: 'FLAT', value: 0 };
+        isRoundedOff = false;
+        renderRunningBill();
+        updateHeaderAndDaybook();
+        showToast('All bill items cleared');
+      }
+    }
+
+    function resetCalcBuffer(clearSelected = true) {
+      calcInputBuffer = '';
+      calcPendingRate = null;
+      isNegativeEntry = false;
+      if (clearSelected) selectedCatalogItem = null;
+      updateLcdDisplay();
+    }
+
+    function handleAddLine() {
+      playKeyClick(720, 0.035);
+      const sign = isNegativeEntry ? -1 : 1;
+
+      if (selectedCatalogItem) {
+        const qty = calcInputBuffer === '' ? 1 : parseFloat(calcInputBuffer);
+        if (isNaN(qty) || qty <= 0) return showToast('Enter valid quantity');
+        const rate = selectedCatalogItem.rate;
+        const lineTotal = sign * Math.round(rate * qty);
+        pushUndoSnapshot();
+        addLineItemToBill({
+          name: selectedCatalogItem.name,
+          qty,
+          unit: selectedCatalogItem.unit,
+          rate,
+          lineTotal
+        });
+        autoLearnItem(selectedCatalogItem.name, rate, selectedCatalogItem.unit);
+        resetCalcBuffer(true);
+        return;
+      }
+
+      if (calcPendingRate !== null) {
+        const qty = calcInputBuffer === '' ? 1 : parseFloat(calcInputBuffer);
+        if (isNaN(qty) || qty <= 0) return showToast('Enter quantity after ×');
+        const lineTotal = sign * Math.round(calcPendingRate * qty);
+        const label = isNegativeEntry ? 'Return / Less' : `Item ${currentBillItems.length + 1}`;
+        pushUndoSnapshot();
+        addLineItemToBill({
+          name: label,
+          qty,
+          unit: qty % 1 !== 0 ? 'kg' : 'pc',
+          rate: calcPendingRate,
+          lineTotal
+        });
+        resetCalcBuffer(true);
+        return;
+      }
+
+      const rawRupees = parseFloat(calcInputBuffer);
+      if (isNaN(rawRupees) || rawRupees <= 0) return showToast('Enter amount first');
+      const ratePaise = Math.round(rawRupees * 100);
+      const label = isNegativeEntry ? 'Return / Less' : `Item ${currentBillItems.length + 1}`;
+      pushUndoSnapshot();
+      addLineItemToBill({
+        name: label,
+        qty: 1,
+        unit: 'pc',
+        rate: ratePaise,
+        lineTotal: sign * ratePaise
+      });
+      resetCalcBuffer(true);
+    }
+
+    function applyLooseWeight(weightKg, weightLabel) {
+      playKeyClick(760, 0.04);
+      const sign = isNegativeEntry ? -1 : 1;
+      let perKgRate = null;
+      let itemName = null;
+
+      if (selectedCatalogItem) {
+        perKgRate = selectedCatalogItem.rate;
+        itemName = selectedCatalogItem.name;
+      } else if (calcPendingRate !== null) {
+        perKgRate = calcPendingRate;
+        itemName = `Loose Item ${currentBillItems.length + 1}`;
+      } else {
+        const typedRate = parseFloat(calcInputBuffer);
+        if (!isNaN(typedRate) && typedRate > 0) {
+          perKgRate = Math.round(typedRate * 100);
+          itemName = `Loose Item ${currentBillItems.length + 1}`;
+        }
+      }
+
+      if (perKgRate === null) {
+        return showToast(`Type ₹/kg rate first, then tap ${weightLabel}`);
+      }
+
+      const lineTotal = sign * Math.round(perKgRate * weightKg);
+      pushUndoSnapshot();
+      addLineItemToBill({
+        name: itemName,
+        qty: weightKg,
+        unit: 'kg',
+        rate: perKgRate,
+        lineTotal
+      });
+      if (selectedCatalogItem) autoLearnItem(itemName, perKgRate, 'kg');
+      resetCalcBuffer(true);
+      showToast(`Added ${weightLabel} @ ${formatRupees(perKgRate, false)}/kg`);
+    }
+
+    function updateLcdDisplay() {
+      const modeHintEl = document.getElementById('lcdModeHint');
+      const tagEl = document.getElementById('lcdSelectedItemTag');
+      const exprEl = document.getElementById('lcdExpression');
+      const mainEl = document.getElementById('lcdMainValue');
+      const signPrefix = isNegativeEntry ? '−' : '';
+
+      if (selectedCatalogItem) {
+        const qty = calcInputBuffer === '' ? 1 : (parseFloat(calcInputBuffer) || 0);
+        const previewPaise = Math.round(selectedCatalogItem.rate * qty);
+        modeHintEl.textContent = `ITEM SELECTED • Rate ${formatRupees(selectedCatalogItem.rate, false)}/${selectedCatalogItem.unit}`;
+        tagEl.textContent = selectedCatalogItem.name.slice(0, 16);
+        exprEl.textContent = `${signPrefix}${formatRupees(selectedCatalogItem.rate, false)} × ${calcInputBuffer || '1'} ${selectedCatalogItem.unit}`;
+        mainEl.textContent = `${signPrefix}${formatRupees(previewPaise, false)}`;
+        return;
+      }
+
+      if (calcPendingRate !== null) {
+        const qty = calcInputBuffer === '' ? 0 : (parseFloat(calcInputBuffer) || 0);
+        const previewPaise = Math.round(calcPendingRate * qty);
+        modeHintEl.textContent = 'QTY MODE • Enter quantity & tap + ADD';
+        tagEl.textContent = `Item ${currentBillItems.length + 1}`;
+        exprEl.textContent = `${signPrefix}${formatRupees(calcPendingRate, false)} × ${calcInputBuffer || '_'}`;
+        mainEl.textContent = qty > 0 ? `${signPrefix}${formatRupees(previewPaise, false)}` : `${signPrefix}${formatRupees(calcPendingRate, false)}`;
+        return;
+      }
+
+      const typedVal = parseFloat(calcInputBuffer) || 0;
+      modeHintEl.textContent = 'RATE MODE • Enter ₹ & tap weight or + ADD';
+      tagEl.textContent = `Item ${currentBillItems.length + 1}`;
+      exprEl.textContent = calcInputBuffer ? `${signPrefix}₹${calcInputBuffer}` : 'Ready';
+      mainEl.textContent = `${signPrefix}₹${calcInputBuffer || '0'}`;
+    }
+
+    function addLineItemToBill({ name, qty, unit, rate, lineTotal, needsRate = false }) {
+      const lineId = 'line_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      currentBillItems.push({
+        id: lineId,
+        name,
+        qty,
+        unit,
+        rate,
+        lineTotal,
+        needsRate
+      });
+      if (needsRate) expandedLineId = lineId;
+      renderRunningBill();
+      updateHeaderAndDaybook();
+      const container = document.getElementById('billItemsContainer');
+      setTimeout(() => { container.scrollTop = container.scrollHeight; }, 10);
+    }
+
+    function toggleExpandLine(lineId) {
+      expandedLineId = expandedLineId === lineId ? null : lineId;
+      renderRunningBill();
+    }
+
+    function adjustLineQty(lineId, deltaSteps) {
+      playKeyClick(580, 0.025);
+      const item = currentBillItems.find(i => i.id === lineId);
+      if (!item) return;
+      pushUndoSnapshot();
+      const step = (item.unit === 'kg' || item.unit === 'L') ? 0.25 : 1;
+      const newQty = Math.max(step, Number((item.qty + deltaSteps * step).toFixed(3)));
+      const sign = item.lineTotal < 0 ? -1 : 1;
+      item.qty = newQty;
+      item.lineTotal = sign * Math.round(item.rate * newQty);
+      renderRunningBill();
+      updateHeaderAndDaybook();
+    }
+
+    function setExactLineQty(lineId, rawQty) {
+      const qty = parseFloat(rawQty);
+      if (isNaN(qty) || qty <= 0) return;
+      const item = currentBillItems.find(i => i.id === lineId);
+      if (!item) return;
+      pushUndoSnapshot();
+      const sign = item.lineTotal < 0 ? -1 : 1;
+      item.qty = Number(qty.toFixed(3));
+      item.lineTotal = sign * Math.round(item.rate * item.qty);
+      renderRunningBill();
+      updateHeaderAndDaybook();
+    }
+
+    function setExactLineRate(lineId, rawRupees) {
+      const rupees = parseFloat(rawRupees);
+      if (isNaN(rupees) || rupees < 0) return;
+      const item = currentBillItems.find(i => i.id === lineId);
+      if (!item) return;
+      pushUndoSnapshot();
+      const sign = item.lineTotal < 0 ? -1 : 1;
+      item.rate = Math.round(rupees * 100);
+      item.lineTotal = sign * Math.round(item.rate * item.qty);
+      if (item.rate > 0) {
+        if (item.needsRate) autoLearnItem(item.name, item.rate, item.unit);
+        item.needsRate = false;
+      }
+      renderRunningBill();
+      updateHeaderAndDaybook();
+    }
+
+    function removeLineItem(lineId) {
+      playKeyClick(410, 0.03);
+      pushUndoSnapshot();
+      currentBillItems = currentBillItems.filter(i => i.id !== lineId);
+      if (expandedLineId === lineId) expandedLineId = null;
+      renderRunningBill();
+      updateHeaderAndDaybook();
+    }
+
+    function clearCurrentBill() {
+      if (currentBillItems.length === 0) return;
+      pushUndoSnapshot();
+      currentBillItems = [];
+      expandedLineId = null;
+      discountConfig = { type: 'FLAT', value: 0 };
+      isRoundedOff = false;
+      renderRunningBill();
+      updateHeaderAndDaybook();
+      showToast('Bill cleared');
+    }
+
+    function calculateBillTotals() {
+      const subtotal = currentBillItems.reduce((sum, item) => sum + item.lineTotal, 0);
+      let discount = 0;
+      if (discountConfig.value > 0 && subtotal > 0) {
+        if (discountConfig.type === 'FLAT') {
+          discount = Math.min(subtotal, Math.round(discountConfig.value * 100));
+        } else {
+          discount = Math.round(subtotal * (discountConfig.value / 100));
+        }
+      }
+      const afterDiscount = Math.max(0, subtotal - discount);
+      let roundoff = 0;
+      let total = afterDiscount;
+      if (isRoundedOff && afterDiscount > 0) {
+        const roundedRupees = Math.round(afterDiscount / 100) * 100;
+        roundoff = roundedRupees - afterDiscount;
+        total = roundedRupees;
+      }
+      return { subtotal, discount, roundoff, total };
+    }
+
+    function toggleRoundOff() {
+      playKeyClick(640);
+      isRoundedOff = !isRoundedOff;
+      renderRunningBill();
+      updateHeaderAndDaybook();
+    }
+
+    function renderRunningBill() {
+      try { localStorage.setItem('bolbill_draft', JSON.stringify({ items: currentBillItems, discount: discountConfig, round: isRoundedOff })); } catch (e) {}
+      const container = document.getElementById('billItemsContainer');
+      const clearBtn = document.getElementById('clearBillBtn');
+      const holdBtn = document.getElementById('holdBillBtn');
+      const discountBadge = document.getElementById('discountBadge');
+      const roundOffBtn = document.getElementById('roundOffBtn');
+      const totals = calculateBillTotals();
+
+      renderHeldBillsBar();
+      clearBtn.classList.toggle('hidden', currentBillItems.length === 0);
+      if (holdBtn) holdBtn.classList.toggle('hidden', currentBillItems.length === 0);
+      if (totals.discount > 0) {
+        discountBadge.classList.remove('hidden');
+        discountBadge.textContent = `Disc -${formatRupees(totals.discount, false)}`;
+      } else {
+        discountBadge.classList.add('hidden');
+      }
+
+      if (isRoundedOff) {
+        roundOffBtn.className = 'px-2.5 py-2 rounded-xl bg-sky-600 text-white text-[11px] font-bold border border-sky-700 transition';
+      } else {
+        roundOffBtn.className = 'px-2.5 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 active:scale-95 text-sky-950 text-[11px] font-bold border border-sky-200 transition';
+      }
+
+      if (currentBillItems.length === 0) {
+        const greet = getTimeBasedGreeting();
+        const ownerDisplay = escapeHtml(shopProfile.ownerName || 'Shopkeeper');
+        const shopDisplay = escapeHtml(shopProfile.shopName || 'BolBill Kirana');
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-6 px-4">
+            <div class="w-14 h-14 rounded-3xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center text-3xl mb-2.5 shadow-xs">🙏</div>
+            <div class="text-sm font-extrabold text-emerald-950">नमस्कार ${ownerDisplay} जी! ${greet.mr}</div>
+            <div class="text-xs font-bold text-stone-700 mt-0.5">${shopDisplay}</div>
+            <p class="text-[11px] mt-1.5 text-stone-500 max-w-[260px] leading-relaxed">
+              ${greet.en}<br/>
+              Tap <b class="text-rose-600">🎙️ बोला / Speak Bill</b> or <b class="text-stone-800">🧮 Calculator</b> below to begin.
+            </p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = currentBillItems.map((item, idx) => {
+          const isNeg = item.lineTotal < 0;
+          const isExpanded = expandedLineId === item.id;
+          const qtyPresets = (item.unit === 'kg' || item.unit === 'L')
+            ? [0.25, 0.5, 1, 2, 5]
+            : [1, 2, 3, 5, 10];
+
+          return `
+            <div class="py-2 ${isExpanded ? 'bg-amber-50/70 -mx-2 px-2 rounded-xl my-0.5 border border-amber-200' : ''}">
+              <div class="flex items-center justify-between gap-1.5">
+                <button type="button" onclick="toggleExpandLine('${item.id}')"
+                  class="min-w-0 flex-1 text-left flex items-center gap-1.5 group">
+                  <span class="font-mono-num text-[11px] text-stone-400 w-4 shrink-0">${idx + 1}.</span>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1">
+                      <span class="text-xs font-bold ${isNeg ? 'text-rose-700' : 'text-stone-900'} truncate">
+                        ${escapeHtml(item.name)}
+                      </span>
+                      ${item.needsRate ? `<span class="text-[9px] font-extrabold bg-amber-300 text-amber-950 px-1.5 py-0.2 rounded animate-pulse shrink-0">SET RATE</span>` : ''}
+                      <span class="text-[10px] text-emerald-700 font-semibold shrink-0">${isExpanded ? '▲' : '✎'}</span>
+                    </div>
+                    <div class="font-mono-num text-[11px] text-stone-500">
+                      ${formatQtyDisplay(item.qty, item.unit)} × ${formatRupees(item.rate, false)}
+                    </div>
+                  </div>
+                </button>
+
+                <!-- Quick − / + Stepper -->
+                <div class="flex items-center bg-stone-100 border border-stone-300 rounded-lg overflow-hidden shrink-0">
+                  <button type="button" onclick="adjustLineQty('${item.id}', -1)"
+                    class="w-7 h-7 flex items-center justify-center text-stone-700 hover:bg-stone-200 active:bg-stone-300 font-mono-num font-extrabold text-sm">−</button>
+                  <span class="px-1.5 font-mono-num text-[11px] font-extrabold text-stone-900 min-w-[38px] text-center">
+                    ${formatQtyDisplay(item.qty, item.unit)}
+                  </span>
+                  <button type="button" onclick="adjustLineQty('${item.id}', 1)"
+                    class="w-7 h-7 flex items-center justify-center text-emerald-800 hover:bg-emerald-100 active:bg-emerald-200 font-mono-num font-extrabold text-sm">+</button>
+                </div>
+
+                <!-- Line Total & Delete -->
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="font-mono-num text-xs font-extrabold ${isNeg ? 'text-rose-700' : 'text-stone-900'} min-w-[52px] text-right">
+                    ${formatRupees(item.lineTotal, false)}
+                  </span>
+                  <button type="button" onclick="removeLineItem('${item.id}')"
+                    class="w-6 h-6 rounded-full hover:bg-rose-100 text-stone-400 hover:text-rose-600 flex items-center justify-center text-xs font-bold">
+                    ×
+                  </button>
+                </div>
+              </div>
+
+              <!-- Expandable Inline Quantity & Rate Editor -->
+              ${isExpanded ? `
+                <div class="mt-2 pt-2 border-t border-amber-200/80 flex flex-col gap-2">
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <span class="text-[10px] font-bold text-stone-500 mr-0.5">Quick Qty:</span>
+                    ${qtyPresets.map(q => `
+                      <button type="button" onclick="setExactLineQty('${item.id}', ${q})"
+                        class="px-2 py-0.5 rounded-md text-[10px] font-mono-num font-bold border ${Math.abs(item.qty - q) < 0.001 ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-stone-700 border-stone-300'}">
+                        ${formatQtyDisplay(q, item.unit)}
+                      </button>
+                    `).join('')}
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="flex items-center justify-between bg-white border border-stone-300 rounded-lg px-2 py-1">
+                      <span class="text-[10px] font-bold text-stone-500">Qty (${item.unit})</span>
+                      <input type="number" step="any" value="${item.qty}"
+                        onchange="setExactLineQty('${item.id}', this.value)"
+                        class="w-16 text-right font-mono-num text-xs font-extrabold text-stone-900 focus:outline-none" />
+                    </label>
+                    <label class="flex items-center justify-between bg-white border ${item.needsRate ? 'border-amber-500 ring-1 ring-amber-400' : 'border-stone-300'} rounded-lg px-2 py-1">
+                      <span class="text-[10px] font-bold text-stone-500">Rate (₹)</span>
+                      <input type="number" step="any" value="${(item.rate / 100)}"
+                        onchange="setExactLineRate('${item.id}', this.value)"
+                        class="w-16 text-right font-mono-num text-xs font-extrabold text-emerald-800 focus:outline-none" />
+                    </label>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('stickyTotalDisplay').textContent = formatRupees(totals.total);
+      document.getElementById('stickyItemCount').textContent = `${currentBillItems.length} ${currentBillItems.length === 1 ? 'item' : 'items'}`;
+      updateUndoRedoButtons();
+    }
+
+    function setupAutocomplete() {
+      const input = document.getElementById('itemSearchInput');
+      const dropdown = document.getElementById('autocompleteDropdown');
+      const clearBtn = document.getElementById('clearSearchBtn');
+
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        clearBtn.classList.toggle('hidden', q.length === 0);
+        if (!q) {
+          dropdown.classList.add('hidden');
+          return;
+        }
+        const matches = catalogItems
+          .filter(it => it.name.toLowerCase().includes(q) || (it.alias && it.alias.toLowerCase().includes(q)))
+          .sort((a, b) => (b.usage || 0) - (a.usage || 0))
+          .slice(0, 6);
+
+        if (matches.length === 0) {
+          dropdown.classList.add('hidden');
+          return;
+        }
+
+        dropdown.innerHTML = matches.map(it => `
+          <button type="button" onclick="selectCatalogItemFromSearch('${it.id}')"
+            class="w-full px-3 py-2 text-left hover:bg-emerald-50 flex items-center justify-between text-xs">
+            <span class="font-bold text-stone-800">${escapeHtml(it.name)}</span>
+            <span class="font-mono-num font-bold text-emerald-700">${formatRupees(it.rate, false)}/${it.unit}</span>
+          </button>
+        `).join('');
+        dropdown.classList.remove('hidden');
+      });
+    }
+
+    function selectCatalogItemFromSearch(itemId) {
+      const found = catalogItems.find(i => i.id === itemId);
+      if (!found) return;
+      playKeyClick(650);
+      selectedCatalogItem = found;
+      calcPendingRate = null;
+      calcInputBuffer = '';
+      document.getElementById('itemSearchInput').value = found.name;
+      document.getElementById('autocompleteDropdown').classList.add('hidden');
+      document.getElementById('clearSearchBtn').classList.remove('hidden');
+      openCalculatorDrawer();
+      showToast(`${found.name}: Enter qty or tap weight`);
+    }
+
+    function clearItemSearch() {
+      document.getElementById('itemSearchInput').value = '';
+      document.getElementById('autocompleteDropdown').classList.add('hidden');
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      selectedCatalogItem = null;
+      updateLcdDisplay();
+    }
+
+    function openDiscountModal() {
+      if (currentBillItems.length === 0) return showToast('Add items before discount');
+      document.getElementById('discountValueInput').value = discountConfig.value || '';
+      setDiscountType(discountConfig.type);
+      document.getElementById('discountModal').classList.remove('hidden');
+    }
+
+    function setDiscountType(type) {
+      discountConfig.type = type;
+      document.getElementById('discTypeFlatBtn').className = type === 'FLAT'
+        ? 'py-1.5 rounded-lg bg-emerald-700 text-white font-bold text-xs'
+        : 'py-1.5 rounded-lg bg-stone-100 text-stone-700 font-bold text-xs';
+      document.getElementById('discTypePctBtn').className = type === 'PERCENT'
+        ? 'py-1.5 rounded-lg bg-emerald-700 text-white font-bold text-xs'
+        : 'py-1.5 rounded-lg bg-stone-100 text-stone-700 font-bold text-xs';
+    }
+
+    function applyDiscount() {
+      const val = parseFloat(document.getElementById('discountValueInput').value) || 0;
+      discountConfig.value = Math.max(0, val);
+      document.getElementById('discountModal').classList.add('hidden');
+      renderRunningBill();
+      updateHeaderAndDaybook();
+    }
+
+    function clearDiscount() {
+      discountConfig.value = 0;
+      document.getElementById('discountModal').classList.add('hidden');
+      renderRunningBill();
+      updateHeaderAndDaybook();
+    }
+
+    function openCheckoutSheet() {
+      if (currentBillItems.length === 0) return showToast('Add at least 1 item first');
+      if (currentBillItems.some(i => i.needsRate)) {
+        return showToast('⚠️ Set missing ₹ rate on highlighted item first');
+      }
+      playKeyClick(780, 0.04);
+      const totals = calculateBillTotals();
+      document.getElementById('sheetGrandTotal').textContent = formatRupees(totals.total);
+      document.getElementById('sheetBillMeta').textContent = `Bill #${nextBillNumber} • ${currentBillItems.length} items`;
+      cashGivenPaise = 0;
+      document.getElementById('returnChangeText').textContent = '₹0.00';
+      selectPaymentMode('CASH');
+      renderOfflineUpiQr(totals.total);
+      document.getElementById('checkoutBackdrop').classList.remove('hidden');
+      document.getElementById('checkoutSheet').classList.remove('hidden');
+    }
+
+    function closeCheckoutSheet() {
+      document.getElementById('checkoutBackdrop').classList.add('hidden');
+      document.getElementById('checkoutSheet').classList.add('hidden');
+    }
+
+    function selectPaymentMode(mode) {
+      selectedPaymentMode = mode;
+      const styles = {
+        CASH: ['border-emerald-600 bg-emerald-50 text-emerald-950 font-extrabold', 'border-stone-200 bg-white text-stone-700 font-bold'],
+        UPI: ['border-indigo-600 bg-indigo-50 text-indigo-950 font-extrabold', 'border-stone-200 bg-white text-stone-700 font-bold'],
+        UDHAAR: ['border-amber-600 bg-amber-50 text-amber-950 font-extrabold', 'border-stone-200 bg-white text-stone-700 font-bold']
+      };
+      document.getElementById('payModeCashBtn').className = `py-2.5 px-2 rounded-xl border-2 text-xs flex flex-col items-center gap-0.5 transition ${mode === 'CASH' ? styles.CASH[0] : styles.CASH[1]}`;
+      document.getElementById('payModeUpiBtn').className = `py-2.5 px-2 rounded-xl border-2 text-xs flex flex-col items-center gap-0.5 transition ${mode === 'UPI' ? styles.UPI[0] : styles.UPI[1]}`;
+      document.getElementById('payModeUdhaarBtn').className = `py-2.5 px-2 rounded-xl border-2 text-xs flex flex-col items-center gap-0.5 transition ${mode === 'UDHAAR' ? styles.UDHAAR[0] : styles.UDHAAR[1]}`;
+
+      document.getElementById('cashSection').classList.toggle('hidden', mode !== 'CASH');
+      document.getElementById('upiSection').classList.toggle('hidden', mode !== 'UPI');
+      document.getElementById('udhaarSection').classList.toggle('hidden', mode !== 'UDHAAR');
+    }
+
+    function setExactCash() {
+      const totals = calculateBillTotals();
+      cashGivenPaise = totals.total;
+      document.getElementById('returnChangeText').textContent = '₹0.00 (Exact)';
+      document.getElementById('returnChangeText').className = 'font-mono-num text-sm font-extrabold text-emerald-700';
+    }
+
+    function setCashGiven(rupees) {
+      playKeyClick(560);
+      const totals = calculateBillTotals();
+      cashGivenPaise = rupees * 100;
+      const changeEl = document.getElementById('returnChangeText');
+      if (rupees === 0) {
+        changeEl.textContent = '₹0.00';
+        changeEl.className = 'font-mono-num text-base font-extrabold text-stone-800';
+        return;
+      }
+      const diff = cashGivenPaise - totals.total;
+      if (diff < 0) {
+        changeEl.textContent = `Short ${formatRupees(Math.abs(diff))}`;
+        changeEl.className = 'font-mono-num text-sm font-extrabold text-rose-600';
+      } else {
+        changeEl.textContent = formatRupees(diff);
+        changeEl.className = 'font-mono-num text-base font-extrabold text-emerald-700';
+      }
+    }
+
+    function renderOfflineUpiQr(totalPaise) {
+      const qrBox = document.getElementById('upiQrBox');
+      const upiId = shopProfile.upiId === 'shreeganesh' + '@upi' ? '' : shopProfile.upiId;
+      if (!upiId) { qrBox.textContent = 'Add your UPI ID in shop profile to show QR'; return; }
+      if (!window.qrcode) { qrBox.textContent = 'QR not loaded. Check internet.'; return; }
+      const q = qrcode(0, 'M');
+      q.addData(`upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(shopProfile.shopName)}&am=${(totalPaise / 100).toFixed(2)}&cu=INR`);
+      q.make();
+      qrBox.innerHTML = q.createSvgTag(3, 8);
+    }
+
+    function buildDraftBillObject() {
+      const totals = calculateBillTotals();
+      const custName = document.getElementById('udhaarNameInput').value.trim();
+      return {
+        id: 'bill_' + Date.now(),
+        billNumber: nextBillNumber,
+        customerName: selectedPaymentMode === 'UDHAAR' ? (custName || 'Walk-in Customer') : null,
+        paymentMode: selectedPaymentMode,
+        status: 'COMPLETED',
+        createdAt: Date.now(),
+        subtotal: totals.subtotal,
+        discount: totals.discount,
+        roundoff: totals.roundoff,
+        total: totals.total,
+        items: [...currentBillItems]
+      };
+    }
+
+    function completeAndNewBill() {
+      playKeyClick(880, 0.06);
+      const completedBill = buildDraftBillObject();
+      savedBills.unshift(completedBill);
+      const maxUsed = Math.max(nextBillNumber, ...savedBills.map(b => b.billNumber), ...heldBills.map(h => h.billNumber));
+      nextBillNumber = maxUsed + 1;
+      persistBillsAndCounter();
+      currentBillItems = [];
+      undoStack = [];
+      redoStack = [];
+      discountConfig = { type: 'FLAT', value: 0 };
+      isRoundedOff = false;
+      document.getElementById('udhaarNameInput').value = '';
+      document.getElementById('udhaarPhoneInput').value = '';
+      closeCheckoutSheet();
+      closeCalculatorDrawer();
+      resetCalcBuffer(true);
+      renderRunningBill();
+      updateHeaderAndDaybook();
+      if (heldBills.length > 0) {
+        showToast(`✅ Bill #${completedBill.billNumber} saved • ${heldBills.length} bill on Hold`);
+      } else {
+        showToast(`✅ Bill #${completedBill.billNumber} saved (${completedBill.paymentMode})`);
+      }
+    }
+
+    function formatBillAsPlainText(bill) {
+      const dt = new Date(bill.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      const lines = [
+        `*${shopProfile.shopName.toUpperCase()}*`,
+        shopProfile.city ? `${shopProfile.city}${shopProfile.mobile ? ' • Ph: ' + shopProfile.mobile : ''}` : (shopProfile.mobile ? `Ph: ${shopProfile.mobile}` : ''),
+        `Bill #${bill.billNumber} • ${dt} (${bill.paymentMode})`,
+        bill.customerName ? `Customer: ${bill.customerName}` : '',
+        `--------------------------------`,
+        ...bill.items.map(it => `${it.name}\n  ${formatQtyDisplay(it.qty, it.unit)} × ${formatRupees(it.rate, false)} = ${formatRupees(it.lineTotal, false)}`),
+        `--------------------------------`,
+        bill.discount > 0 ? `Discount: -${formatRupees(bill.discount)}` : '',
+        bill.roundoff !== 0 ? `Round-off: ${formatRupees(bill.roundoff)}` : '',
+        `*GRAND TOTAL: ${formatRupees(bill.total)}*`,
+        `धन्यवाद! पुन्हा भेट द्या 🙏`
+      ].filter(Boolean);
+      return lines.join('\n');
+    }
+
+    function openThermalPreview(billObj = null) {
+      const bill = billObj || buildDraftBillObject();
+      document.getElementById('thermalPaperContent').textContent = formatBillAsPlainText(bill).replace(/\*/g, '');
+      document.getElementById('thermalModal').classList.remove('hidden');
+    }
+    function closeThermalModal() { document.getElementById('thermalModal').classList.add('hidden'); }
+    function triggerMockPrint() { playKeyClick(820, 0.05); closeThermalModal(); showToast('🖨️ Sent to 58mm Bluetooth Printer'); }
+
+    function openWhatsAppPreview(billObj = null) {
+      const bill = billObj || buildDraftBillObject();
+      document.getElementById('whatsappReceiptText').textContent = formatBillAsPlainText(bill);
+      document.getElementById('whatsappModal').classList.remove('hidden');
+    }
+    function closeWhatsAppModal() { document.getElementById('whatsappModal').classList.add('hidden'); }
+    function copyWhatsAppBill() {
+      const text = document.getElementById('whatsappReceiptText').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      closeWhatsAppModal();
+      showToast('📋 Receipt copied for WhatsApp!');
+    }
+
+    function switchTab(tabName) {
+      playKeyClick(600);
+      const isCalc = tabName === 'calc';
+      const isHisaab = tabName === 'hisaab';
+      const isOwner = tabName === 'owner';
+
+      document.getElementById('calcScreen').classList.toggle('hidden', !isCalc);
+      document.getElementById('hisaabScreen').classList.toggle('hidden', !isHisaab);
+      document.getElementById('hisaabScreen').classList.toggle('flex', isHisaab);
+      document.getElementById('ownerScreen').classList.toggle('hidden', !isOwner);
+      document.getElementById('ownerScreen').classList.toggle('flex', isOwner);
+
+      const activeTabClass = 'py-1.5 px-2 rounded-lg bg-white text-emerald-950 shadow-xs transition flex items-center justify-center gap-1';
+      const inactiveTabClass = 'py-1.5 px-2 rounded-lg text-emerald-200 hover:text-white transition flex items-center justify-center gap-1';
+
+      document.getElementById('tabCalcBtn').className = isCalc ? activeTabClass : inactiveTabClass;
+      document.getElementById('tabHisaabBtn').className = isHisaab ? activeTabClass : inactiveTabClass;
+      document.getElementById('tabOwnerBtn').className = isOwner ? activeTabClass : inactiveTabClass;
+
+      if (isHisaab) updateHeaderAndDaybook();
+      if (isOwner) renderOwnerRateList();
+    }
+
+    function toggleNewRateItemForm() {
+      const form = document.getElementById('newRateItemForm');
+      form.classList.toggle('hidden');
+      if (!form.classList.contains('hidden')) {
+        document.getElementById('newRateItemName').focus();
+      }
+    }
+
+    function saveNewRateItem() {
+      const name = document.getElementById('newRateItemName').value.trim();
+      const priceRupees = parseFloat(document.getElementById('newRateItemPrice').value);
+      const unit = document.getElementById('newRateItemUnit').value;
+      const alias = document.getElementById('newRateItemAlias').value.trim();
+
+      if (!name) return showToast('⚠️ Enter item name');
+      if (isNaN(priceRupees) || priceRupees <= 0) return showToast('⚠️ Enter valid rate in ₹');
+
+      catalogItems.unshift({
+        id: 'itm_' + Date.now(),
+        name,
+        alias: (alias ? `${name.toLowerCase()} ${alias.toLowerCase()}` : name.toLowerCase()),
+        rate: Math.round(priceRupees * 100),
+        unit,
+        usage: 5
+      });
+      localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(catalogItems));
+
+      document.getElementById('newRateItemName').value = '';
+      document.getElementById('newRateItemPrice').value = '';
+      document.getElementById('newRateItemAlias').value = '';
+      document.getElementById('newRateItemForm').classList.add('hidden');
+      renderOwnerRateList();
+      showToast(`✅ Added ${name} @ ₹${priceRupees}/${unit}`);
+    }
+
+    function updateCatalogItemRate(itemId, newRupees) {
+      const val = parseFloat(newRupees);
+      if (isNaN(val) || val < 0) return;
+      const item = catalogItems.find(i => i.id === itemId);
+      if (!item) return;
+      item.rate = Math.round(val * 100);
+      localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(catalogItems));
+      showToast(`Updated ${item.name} → ${formatRupees(item.rate, false)}/${item.unit}`);
+    }
+
+    function updateCatalogItemUnit(itemId, newUnit) {
+      const item = catalogItems.find(i => i.id === itemId);
+      if (!item) return;
+      item.unit = newUnit;
+      localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(catalogItems));
+      renderOwnerRateList();
+    }
+
+    function deleteCatalogItem(itemId) {
+      const item = catalogItems.find(i => i.id === itemId);
+      if (!item) return;
+      catalogItems = catalogItems.filter(i => i.id !== itemId);
+      localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(catalogItems));
+      renderOwnerRateList();
+      showToast(`Removed ${item.name}`);
+    }
+
+    function renderOwnerRateList() {
+      const container = document.getElementById('ownerRateListContainer');
+      const badge = document.getElementById('rateListTotalBadge');
+      const q = (document.getElementById('rateListSearchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = catalogItems.filter(it =>
+        !q || it.name.toLowerCase().includes(q) || (it.alias && it.alias.toLowerCase().includes(q))
+      );
+
+      badge.textContent = `${filtered.length} items`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="py-10 text-center text-xs text-stone-400">No items match "${escapeHtml(q)}". Tap <b>+ Item</b> above to add it.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(it => `
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-extrabold text-stone-900 truncate">${escapeHtml(it.name)}</div>
+            <div class="text-[10px] text-stone-500 truncate">Voice tags: ${escapeHtml(it.alias || it.name.toLowerCase())}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center bg-emerald-50 border border-emerald-300 rounded-lg px-2 py-1">
+              <span class="text-[11px] font-extrabold text-emerald-800 mr-0.5">₹</span>
+              <input type="number" step="any" value="${(it.rate / 100)}"
+                onchange="updateCatalogItemRate('${it.id}', this.value)"
+                class="w-14 text-right font-mono-num text-xs font-extrabold text-emerald-950 bg-transparent focus:outline-none" />
+            </div>
+            <select onchange="updateCatalogItemUnit('${it.id}', this.value)"
+              class="px-1.5 py-1 text-[11px] font-bold bg-stone-100 border border-stone-300 rounded-lg text-stone-700 focus:outline-none">
+              <option value="kg" ${it.unit === 'kg' ? 'selected' : ''}>/kg</option>
+              <option value="L" ${it.unit === 'L' ? 'selected' : ''}>/L</option>
+              <option value="pc" ${it.unit === 'pc' ? 'selected' : ''}>/pc</option>
+            </select>
+            <button onclick="deleteCatalogItem('${it.id}')" title="Delete item"
+              class="w-7 h-7 rounded-full hover:bg-rose-100 text-stone-400 hover:text-rose-600 flex items-center justify-center text-xs font-bold">
+              ×
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateHeaderAndDaybook() {
+      document.getElementById('billNumberBadge').textContent = `Bill #${nextBillNumber}`;
+      const activeBills = savedBills.filter(b => b.status === 'COMPLETED');
+      document.getElementById('hisaabCountPill').textContent = activeBills.length;
+
+      let totalSales = 0, cashSales = 0, upiSales = 0, udhaarSales = 0;
+      activeBills.forEach(b => {
+        totalSales += b.total;
+        if (b.paymentMode === 'CASH') cashSales += b.total;
+        else if (b.paymentMode === 'UPI') upiSales += b.total;
+        else if (b.paymentMode === 'UDHAAR') udhaarSales += b.total;
+      });
+
+      document.getElementById('statTotalSales').textContent = formatRupees(totalSales);
+      document.getElementById('statBillCountText').textContent = `${activeBills.length} completed bills`;
+      document.getElementById('statCashSales').textContent = formatRupees(cashSales);
+      document.getElementById('statUpiSales').textContent = formatRupees(upiSales);
+      document.getElementById('statUdhaarSales').textContent = formatRupees(udhaarSales);
+
+      const listEl = document.getElementById('daybookList');
+      listEl.innerHTML = savedBills.map((bill, index) => {
+        const isVoided = bill.status === 'VOIDED';
+        const timeStr = new Date(bill.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        const badgeColor = bill.paymentMode === 'UPI' ? 'bg-indigo-100 text-indigo-800'
+          : bill.paymentMode === 'UDHAAR' ? 'bg-amber-100 text-amber-900'
+          : 'bg-emerald-100 text-emerald-900';
+
+        return `
+          <div class="bg-white p-3 rounded-2xl border ${isVoided ? 'border-rose-200 opacity-60' : 'border-stone-200'} shadow-xs">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-mono-num text-xs font-extrabold text-stone-800">#${bill.billNumber}</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${badgeColor}">${bill.paymentMode}</span>
+                ${isVoided ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">VOIDED</span>' : ''}
+              </div>
+              <span class="font-mono-num text-sm font-extrabold ${isVoided ? 'line-through text-stone-400' : 'text-stone-900'}">${formatRupees(bill.total)}</span>
+            </div>
+            <div class="text-[11px] text-stone-500 mt-1 flex items-center justify-between">
+              <span>${timeStr} • ${bill.items.length} items${bill.customerName ? ` • ${escapeHtml(bill.customerName)}` : ''}</span>
+              <div class="flex items-center gap-2 font-bold">
+                <button onclick="openThermalPreview(savedBills[${index}])" class="text-stone-700 hover:underline">Slip</button>
+                <button onclick="openWhatsAppPreview(savedBills[${index}])" class="text-[#128C7E] hover:underline">WhatsApp</button>
+                ${!isVoided ? `<button onclick="voidBill('${bill.id}')" class="text-rose-600 hover:underline">Void</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function voidBill(billId) {
+      const bill = savedBills.find(b => b.id === billId);
+      if (!bill) return;
+      bill.status = 'VOIDED';
+      persistBillsAndCounter();
+      updateHeaderAndDaybook();
+      showToast(`Bill #${bill.billNumber} voided`);
+    }
+
+    function resetDemoData() {
+      savedBills = getSeedBills();
+      heldBills = [];
+      nextBillNumber = 103;
+      catalogItems = [...DEFAULT_ITEMS];
+      localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(catalogItems));
+      persistHeldBills();
+      persistBillsAndCounter();
+      renderRunningBill();
+      updateHeaderAndDaybook();
+      showToast('🔄 Demo Daybook reset');
+    }
+
+    function isEmbeddedSandbox() {
+      try { return window.self !== window.top; } catch (e) { return true; }
+    }
+
+    function openStandaloneTab() {
+      const htmlContent = document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+    }
+
+    function downloadStandaloneApp() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bolbill_kirana_${APP_VERSION}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast(`📥 Downloaded bolbill_kirana_${APP_VERSION}.html`);
+    }
+
+    function cycleVoiceLanguage() {
+      playKeyClick(600);
+      voiceLangIndex = (voiceLangIndex + 1) % VOICE_LANGS.length;
+      localStorage.setItem(STORAGE_KEYS.LANG, String(voiceLangIndex));
+      document.getElementById('dockVoiceLangBtn').textContent = VOICE_LANGS[voiceLangIndex].label;
+      showToast(`Voice Language: ${VOICE_LANGS[voiceLangIndex].label}`);
+    }
+
+    function openVoicePanel() {
+      playKeyClick(680, 0.04);
+      document.getElementById('voiceModal').classList.remove('hidden');
+      document.getElementById('sandboxMicNotice').classList.toggle('hidden', !isEmbeddedSandbox());
+      document.getElementById('voiceLiveTranscript').textContent = 'साखर दोन किलो चहापत्ती पाव किलो पोहे पाच किलो...';
+
+      if (isEmbeddedSandbox()) {
+        document.getElementById('voiceStatusLabel').textContent = 'Tap ▶ Demo Mic or a Marathi phrase below';
+      } else {
+        startSpeechRecognition();
+      }
+    }
+
+    function closeVoicePanel() {
+      stopSpeechRecognition();
+      if (demoStreamInterval) {
+        clearInterval(demoStreamInterval);
+        demoStreamInterval = null;
+      }
+      document.getElementById('voiceModal').classList.add('hidden');
+    }
+
+    function toggleSpeechRecognition() {
+      if (isListeningVoice) stopSpeechRecognition();
+      else startSpeechRecognition();
+    }
+
+    function startSpeechRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const statusEl = document.getElementById('voiceStatusLabel');
+      const transcriptEl = document.getElementById('voiceLiveTranscript');
+      const pulseBtn = document.getElementById('micPulseBtn');
+
+      if (!SpeechRec) {
+        statusEl.textContent = 'Browser speech unsupported — use ▶ Demo Mic or presets below';
+        return;
+      }
+
+      try {
+        speechRecognition = new SpeechRec();
+        speechRecognition.lang = VOICE_LANGS[voiceLangIndex].code;
+        speechRecognition.interimResults = true;
+        speechRecognition.continuous = false;
+
+        speechRecognition.onstart = () => {
+          isListeningVoice = true;
+          pulseBtn.classList.add('mic-listening-pulse');
+          statusEl.textContent = `🔴 ऐकत आहे (${VOICE_LANGS[voiceLangIndex].code})... बोला!`;
+          transcriptEl.textContent = '';
+        };
+
+        speechRecognition.onresult = (event) => {
+          let combined = '';
+          for (let i = 0; i < event.results.length; i++) {
+            combined += event.results[i][0].transcript;
+          }
+          transcriptEl.textContent = combined.trim();
+          document.getElementById('dockTranscriptPreview').textContent = `💬 "${combined.trim()}"`;
+        };
+
+        speechRecognition.onerror = (err) => {
+          isListeningVoice = false;
+          pulseBtn.classList.remove('mic-listening-pulse');
+          if (err.error === 'not-allowed') {
+            document.getElementById('sandboxMicNotice').classList.remove('hidden');
+            statusEl.textContent = 'Mic blocked in preview frame — tap ▶ Demo Mic or Download HTML';
+          } else {
+            statusEl.textContent = `Mic note (${err.error}) — tap ▶ Demo Mic or a preset below`;
+          }
+        };
+
+        speechRecognition.onend = () => {
+          if (isListeningVoice) {
+            isListeningVoice = false;
+            pulseBtn.classList.remove('mic-listening-pulse');
+            const finalSpoken = transcriptEl.textContent.trim();
+            if (finalSpoken && !finalSpoken.endsWith('...')) {
+              processVoiceTranscript(finalSpoken);
+            } else {
+              statusEl.textContent = 'Tap 🎙️ to speak again or tap ▶ Demo Mic';
+            }
+          }
+        };
+
+        speechRecognition.start();
+      } catch (e) {
+        statusEl.textContent = 'Tap ▶ Demo Mic or a Marathi phrase below';
+      }
+    }
+
+    function stopSpeechRecognition() {
+      isListeningVoice = false;
+      const pulseBtn = document.getElementById('micPulseBtn');
+      if (pulseBtn) pulseBtn.classList.remove('mic-listening-pulse');
+      if (speechRecognition) {
+        try { speechRecognition.stop(); } catch (e) {}
+        speechRecognition = null;
+      }
+    }
+
+    function runSimulatedVoiceStream() {
+      if (demoStreamInterval) clearInterval(demoStreamInterval);
+      const pulseBtn = document.getElementById('micPulseBtn');
+      const statusEl = document.getElementById('voiceStatusLabel');
+      const transcriptEl = document.getElementById('voiceLiveTranscript');
+      const sampleUtterance = 'साखर दोन किलो चहापत्ती पाव किलो पोहे पाच किलो शेंगदाणे एक किलो बिल बनवा';
+      const words = sampleUtterance.split(' ');
+      let idx = 0;
+
+      pulseBtn.classList.add('mic-listening-pulse');
+      statusEl.textContent = '🔴 Live Marathi Voice Simulation...';
+      transcriptEl.textContent = '';
+
+      demoStreamInterval = setInterval(() => {
+        if (idx < words.length) {
+          transcriptEl.textContent = (transcriptEl.textContent + ' ' + words[idx]).trim();
+          document.getElementById('dockTranscriptPreview').textContent = `💬 "${transcriptEl.textContent}"`;
+          idx++;
+        } else {
+          clearInterval(demoStreamInterval);
+          demoStreamInterval = null;
+          pulseBtn.classList.remove('mic-listening-pulse');
+          processVoiceTranscript(sampleUtterance);
+        }
+      }, 240);
+    }
+
+    function simulateVoiceCommand(sampleText) {
+      stopSpeechRecognition();
+      document.getElementById('voiceLiveTranscript').textContent = sampleText;
+      document.getElementById('dockTranscriptPreview').textContent = `💬 "${sampleText}"`;
+      processVoiceTranscript(sampleText);
+    }
+
+    function applyCurrentTranscript() {
+      const text = document.getElementById('voiceLiveTranscript').textContent.trim();
+      if (!text) return closeVoicePanel();
+      processVoiceTranscript(text);
+    }
+
+    function normalizeDevanagariDigits(str) {
+      const devDigits = '०१२३४५६७८९';
+      return str.replace(/[०-९]/g, d => String(devDigits.indexOf(d)));
+    }
+
+    function consonantSkeleton(word) {
+      return word.toLowerCase()
+        .replace(/sh/g, 's').replace(/g/g, 'k').replace(/d/g, 't').replace(/bh/g, 'b')
+        .replace(/[aeiouyh]/g, '').replace(/(.)\1+/g, '$1');
+    }
+
+    function matchCatalogByVoice(phrase) {
+      const clean = phrase.trim().toLowerCase();
+      if (!clean) return null;
+
+      const said = clean.split(/\s+/);
+      const words = it => `${it.name} ${it.alias || ''}`.toLowerCase().split(/[\s()\/,]+/);
+      let match = catalogItems.find(it => said.every(w => words(it).includes(w)))
+        || catalogItems.find(it => said.every(w => words(it).some(a => w.length >= 4 && a.startsWith(w))));
+      if (match) return match;
+
+      if (/^[a-z\s]+$/.test(clean)) {
+        const spokenSkel = consonantSkeleton(clean.replace(/\s+/g, ''));
+        if (spokenSkel.length >= 2) {
+          match = catalogItems.find(it =>
+            (it.alias || '').toLowerCase().split(/\s+/).some(w => consonantSkeleton(w) === spokenSkel)
+          );
+        }
+      }
+      return match || null;
+    }
+
+    function processVoiceTranscript(rawTranscript) {
+      let text = normalizeDevanagariDigits(rawTranscript.toLowerCase())
+        .replace(/₹\s*(\d+(?:\.\d+)?)/g, ' $1 rs ').replace(/(\d+(?:\.\d+)?)\s*₹/g, ' $1 rs ')
+        .replace(/[,।!?]/g, ' ')
+        .replace(/(\d+(?:\.\d+)?)(kg|kilo|keji|g|gm|gram|l|ml|किलो|ग्रॅम)/gi, '$1 $2')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const triggerCheckout = /(generate bill|make bill|create bill|bill bana|bill banav|bill banva|बिल बनवा|टोटल करा|टोटल कर|total kar|\bdone\b)/i.test(text);
+      text = text.replace(/(now\s+)?(please\s+)?(generate bill|make bill|create bill|bill banao|bill bana|bill banav|bill banva|बिल बनवा|टोटल करा|टोटल कर|total kar|\bdone\b)/gi, ' ').trim();
+
+      const wordNumbers = {
+        'एक': 1, 'ek': 1, 'one': 1,
+        'दोन': 2, 'don': 2, 'do': 2, 'two': 2,
+        'तीन': 3, 'teen': 3, 'three': 3,
+        'चार': 4, 'char': 4, 'four': 4,
+        'पाच': 5, 'पाँच': 5, 'paach': 5, 'panch': 5, 'five': 5,
+        'सहा': 6, 'saha': 6, 'chhe': 6, 'six': 6,
+        'सात': 7, 'saat': 7, 'seven': 7,
+        'आठ': 8, 'aath': 8, 'eight': 8,
+        'नऊ': 9, 'nau': 9, 'nine': 9,
+        'दहा': 10, 'daha': 10, 'das': 10, 'ten': 10,
+        'वीस': 20, 'bees': 20,
+        'पन्नास': 50, 'दोनशे': 200, 'अडीचशे': 250, 'पाचशे': 500, 'दीडशे': 150, 'pachas': 50,
+        'शंभर': 100, 'shambhar': 100,
+        'पाव': 0.25, 'पावशेर': 0.25, 'pav': 0.25, 'paav': 0.25, 'quarter': 0.25,
+        'अर्धा': 0.5, 'अर्धी': 0.5, 'ardha': 0.5, 'aadha': 0.5, 'half': 0.5,
+        'पाऊण': 0.75, 'paun': 0.75,
+        'सव्वा': 1.25, 'sava': 1.25,
+        'दीड': 1.5, 'dedh': 1.5,
+        'अडीच': 2.5, 'adhich': 2.5, 'adich': 2.5
+      };
+
+      const unitPattern = /^(kilo|kilogram|keji|kg|kgs|किलो|gram|grams|gm|gms|g|ग्रॅम|ग्राम|liter|litre|ltr|l|लिटर|ml|मिली|packet|packets|puda|pudhe|पुडा|पुडे|पॅकेट|nag|नग|piece|pieces|pc|pcs)$/i;
+      const rupeePattern = /^(rupaye|rupees|rupay|rs|रुपये|रुपयांचे|रुपयांचा|रुपयांची|रुपयाचे|रुपयाचा)$/i;
+      const fillerPattern = /^(and|aur|ani|आणि|व|please|plz|give|add|of|for|चा|चे|ची|che|cha|chi|च्या|चं|ka|ke)$/i;
+
+      const tokens = text.split(' ').filter(t => t && !fillerPattern.test(t));
+      for (let k = 0; k < tokens.length - 1; k++) {
+        const add = { 'साडे': 0.5, 'sade': 0.5, 'सव्वा': 0.25, 'sava': 0.25, 'पावणे': -0.25, 'pavne': -0.25 }[tokens[k]];
+        const n = wordNumbers[tokens[k + 1]] || Number(tokens[k + 1]);
+        if (add !== undefined && n >= 2) tokens.splice(k, 2, String(n + add));
+      }
+      const parsedItems = [];
+      let itemTokens = [];
+      let i = 0;
+
+      function parseNumericToken(tok) {
+        if (!tok) return null;
+        if (/^\d+(\.\d+)?$/.test(tok)) return parseFloat(tok);
+        if (Object.prototype.hasOwnProperty.call(wordNumbers, tok)) return wordNumbers[tok];
+        return null;
+      }
+
+      function normalizeUnit(uTok) {
+        const u = (uTok || '').toLowerCase();
+        if (/^(g|gm|gms|gram|grams|ग्रॅम|ग्राम)$/.test(u)) return { unit: 'kg', factor: 0.001 };
+        if (/^(ml|मिली)$/.test(u)) return { unit: 'L', factor: 0.001 };
+        if (/^(l|ltr|liter|litre|लिटर)$/.test(u)) return { unit: 'L', factor: 1 };
+        if (/^(pc|pcs|piece|pieces|packet|packets|puda|pudhe|पुडा|पुडे|पॅकेट|nag|नग)$/.test(u)) return { unit: 'pc', factor: 1 };
+        return { unit: 'kg', factor: 1 };
+      }
+
+      function buildParsedLine(rawName, qty, unitInfo, rupeeAmount = null) {
+        const matched = matchCatalogByVoice(rawName);
+        const displayName = matched ? matched.name : rawName.replace(/\b\w/g, c => c.toUpperCase());
+        const unit = matched ? matched.unit : unitInfo.unit;
+        const rate = matched ? matched.rate : 0;
+
+        if (rupeeAmount !== null && rupeeAmount > 0) {
+          const amountPaise = Math.round(rupeeAmount * 100);
+          const calcQty = rate > 0 ? Number((amountPaise / rate).toFixed(3)) : 1;
+          return {
+            name: displayName,
+            qty: calcQty,
+            unit,
+            rate: rate > 0 ? rate : amountPaise,
+            lineTotal: amountPaise,
+            byAmount: true,
+            needsRate: false
+          };
+        }
+
+        const finalQty = Number((qty * unitInfo.factor).toFixed(3));
+        return {
+          name: displayName,
+          qty: finalQty > 0 ? finalQty : 1,
+          unit,
+          rate,
+          lineTotal: Math.round(rate * (finalQty > 0 ? finalQty : 1)),
+          needsRate: !matched
+        };
+      }
+
+      while (i < tokens.length) {
+        const numVal = parseNumericToken(tokens[i]);
+        if (numVal !== null) {
+          let qty = numVal;
+          let step = 1;
+          const nextNum = parseNumericToken(tokens[i + 1]);
+          if (nextNum !== null && nextNum < 1) {
+            qty = qty === 1 ? nextNum : qty + nextNum;
+            step = 2;
+          }
+
+          let isRupeeMode = false;
+          let unitInfo = { unit: 'kg', factor: 1 };
+
+          if (tokens[i + step] && rupeePattern.test(tokens[i + step])) {
+            isRupeeMode = true;
+            step += 1;
+          } else if (tokens[i + step] && unitPattern.test(tokens[i + step])) {
+            unitInfo = normalizeUnit(tokens[i + step]);
+            step += 1;
+          }
+
+          if (itemTokens.length > 0) {
+            parsedItems.push(buildParsedLine(itemTokens.join(' '), qty, unitInfo, isRupeeMode ? qty : null));
+            itemTokens = [];
+            i += step;
+          } else {
+            i += step;
+            const trailingNameTokens = [];
+            while (i < tokens.length && parseNumericToken(tokens[i]) === null && !unitPattern.test(tokens[i])) {
+              trailingNameTokens.push(tokens[i]);
+              i++;
+            }
+            if (trailingNameTokens.length > 0) {
+              parsedItems.push(buildParsedLine(trailingNameTokens.join(' '), qty, unitInfo, isRupeeMode ? qty : null));
+            }
+          }
+        } else {
+          itemTokens.push(tokens[i]);
+          i++;
+        }
+      }
+
+      if (itemTokens.length > 0) {
+        parsedItems.push(buildParsedLine(itemTokens.join(' '), 1, { unit: 'pc', factor: 1 }));
+      }
+
+      if (parsedItems.length === 0) {
+        showToast('आवाज समजला नाही — पुन्हा बोला किंवा preset निवडा');
+        return;
+      }
+
+      playKeyClick(820, 0.05);
+      pushUndoSnapshot();
+      parsedItems.forEach(item => { addLineItemToBill(item); if (item.byAmount) { const l = currentBillItems[currentBillItems.length - 1]; askRate(l); item.needsRate = l.needsRate; } });
+      closeVoicePanel();
+      showToast(`🎙️ ${parsedItems.length} आयटम बिलात जोडले!`);
+      if (triggerCheckout && parsedItems.every(i => !i.needsRate)) {
+        setTimeout(() => openCheckoutSheet(), 260);
+      } else {
+        setTimeout(() => speakBack && verifyBillByVoice(), 280);
+      }
+    }
+
+    function verifyBillByVoice() {
+      if (currentBillItems.length === 0) {
+        showToast('बिलात कोणतेही आयटम नाहीत (Bill is empty)');
+        return;
+      }
+      playKeyClick(700, 0.04);
+      const totals = calculateBillTotals();
+      const banner = document.getElementById('voiceVerifyBanner');
+      const bannerText = document.getElementById('voiceVerifyBannerText');
+
+      const spokenParts = currentBillItems.map(it => {
+        const cleanName = it.name.replace(/\(.*?\)/g, '').trim();
+        const qtySpeech = (it.unit === 'kg' && it.qty < 1)
+          ? `${Math.round(it.qty * 1000)} ग्रॅम`
+          : `${it.qty} ${it.unit === 'kg' ? 'किलो' : it.unit === 'L' ? 'लिटर' : 'नग'}`;
+        return `${cleanName}, ${qtySpeech}, ${Math.round(it.lineTotal / 100)} रुपये`;
+      });
+      const fullReadback = `ग्राहकाचे बिल: ${spokenParts.join('. ')}. एकूण बिल ${Math.round(totals.total / 100)} रुपये झाले.`;
+
+      banner.classList.remove('hidden');
+      bannerText.textContent = `🔊 ${fullReadback}`;
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(fullReadback);
+        utter.lang = 'mr-IN';
+        utter.rate = 0.96;
+        utter.onend = () => banner.classList.add('hidden');
+        utter.onerror = () => setTimeout(() => banner.classList.add('hidden'), 3200);
+        window.speechSynthesis.speak(utter);
+      } else {
+        setTimeout(() => banner.classList.add('hidden'), 4000);
+      }
+    }
+
+    function stopVoiceVerification() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('voiceVerifyBanner').classList.add('hidden');
+    }
+
+    function openChangelogModal() { document.getElementById('changelogModal').classList.remove('hidden'); }
+    function closeChangelogModal() { document.getElementById('changelogModal').classList.add('hidden'); }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(STORAGE_KEYS.SOUND, String(soundEnabled));
+      document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playKeyClick(660);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2300);
+    }
+
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) redoBillAction();
+          else undoBillAction();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          redoBillAction();
+          return;
+        }
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+        if (document.getElementById('calculatorDrawer').classList.contains('hidden')) return;
+        if (e.key >= '0' && e.key <= '9') handleDigit(e.key);
+        else if (e.key === '.') handleDigit('.');
+        else if (e.key === '*') handleCalcMultiply();
+        else if (e.key === 'Enter' || e.key === '+') { e.preventDefault(); handleAddLine(); }
+        else if (e.key === 'Backspace') handleCalcBackspace();
+        else if (e.key === 'Escape') closeCalculatorDrawer();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+<style>#heroVoiceBillBtn,#toggleCalcDrawerBtn{height:48px;min-height:0;padding:4px 8px;flex-direction:row;justify-content:center;gap:6px}#heroVoiceBillBtn div div+div,#toggleCalcDrawerBtn span:last-child{display:none}#heroVoiceBillBtn span{font-size:20px}
+#speakToggle{font-size:11px;font-weight:700;margin-left:6px}.edit{display:flex;flex-wrap:wrap;gap:6px;padding:6px}.edit input,.edit select{flex:1;min-width:60px;border:1px solid #999;border-radius:8px;padding:8px;color:#111}.edit button{background:#047857;color:#fff;border-radius:8px;padding:8px 18px;font-size:20px}
+#casio{display:none;position:absolute;left:0;right:0;bottom:0;z-index:45;background:#292524;color:#fff;padding:8px;border-radius:18px 18px 0 0}#lcd{background:#b9cfa4;color:#111;font:32px monospace;text-align:right;padding:6px 10px;border-radius:6px;overflow:hidden}.ck{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0}.ck button,.cw button{background:#57534e;border-radius:8px;padding:8px;font-size:18px;font-weight:700}.cw{display:flex;gap:5px}.cw button{flex:1;background:#047857;font-size:14px}</style>
+<script>
+const G=id=>document.getElementById(id), mr=()=>VOICE_LANGS[voiceLangIndex].code==='mr-IN';
+let speakBack=localStorage.getItem('bolbill_speak')!=='0', range='today', product='';
+/* 1. Marathi screen */
+const DICT={'बोला / Speak Bill':'बोला','Speak Bill':'बोला','Calculator':'कॅल्क्युलेटर','Live Bill':'चालू बिल','Hisaab':'हिशोब','Rate List':'दर यादी','TOTAL':'एकूण','DONE':'पूर्ण','items':'वस्तू','Verify':'तपासा','Round':'राउंड','On Hold:':'थांबवलेली:','Hold':'थांबवा','Clear':'पुसा','Bill #':'बिल #','Quick Qty:':'प्रमाण:','Qty':'प्रमाण','Rate':'दर','SET RATE':'दर टाका','Cash in Drawer':'गल्ल्यातील रोख','UPI Received':'UPI जमा','Udhaar Given':'उधारी दिली','Recent Bills':'अलीकडील बिले','Total Sales':'एकूण विक्री','completed bills':'पूर्ण बिले','Slip':'पावती','Void':'रद्द','Cash':'रोख','Udhaar':'उधार','Disc':'सूट'};
+function marName(n){const i=catalogItems.find(c=>c.name===n),fix={'Toor Dal':'तूर डाळ','Chakki Atta (1kg)':'गव्हाचे पीठ'};return fix[n]||(i&&(i.alias||'').split(' ').find(w=>/[\u0900-\u097F]/.test(w)))||n}
+function tr(v){if(!mr())return v;catalogItems.map(c=>c.name).sort((a,b)=>b.length-a.length).forEach(n=>v=v.split(n).join(marName(n)));
+ Object.keys(DICT).sort((a,b)=>b.length-a.length).forEach(k=>v=v.split(k).join(DICT[k]));
+ return v.replace(/(\d) ?kg\b/g,'$1 किलो').replace(/(\d) ?g\b/g,'$1 ग्रॅम').replace(/(\d) ?L\b/g,'$1 लिटर').replace(/(\d) ?pcs?\b/g,'$1 नग')}
+function paint(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode())){if(/SCRIPT|STYLE|TEXTAREA/.test(t.parentNode.nodeName))continue;if(t.nodeValue!==t._mr)t._en=t.nodeValue;const v=tr(t._en);t._mr=v;if(t.nodeValue!==v)t.nodeValue=v}}
+new MutationObserver(paint).observe(document.body,{subtree:true,childList:true,characterData:true});
+const plain=formatBillAsPlainText;formatBillAsPlainText=b=>tr(plain(b));
+const lang0=cycleVoiceLanguage;cycleVoiceLanguage=()=>{lang0();renderRunningBill();paint()};
+/* 2. edit name, confirm with arrow */
+const render0=renderRunningBill;renderRunningBill=function(){render0();const k=currentBillItems.findIndex(i=>i.id===expandedLineId);if(k<0)return;
+ const it=currentBillItems[k],row=G('billItemsContainer').children[k];row.querySelectorAll('label').forEach(l=>l.parentElement.style.display='none');
+ const f=document.createElement('div');f.className='edit';f.innerHTML=`<input aria-label="name" value="${escapeHtml(mr()?marName(it.name):it.name)}"><input type="number" step="any" value="${it.qty}"><input type="number" step="any" value="${it.rate/100}"><button>→</button>`;row.appendChild(f);
+ const [n,q,r]=f.querySelectorAll('input'),first=n.value;f.querySelector('button').onclick=()=>{if(!(+q.value>0)||!(+r.value>=0))return showToast('Check quantity and rate');pushUndoSnapshot();
+  if(n.value.trim()&&n.value!==first)it.name=n.value.trim();const sign=it.lineTotal<0?-1:1,changed=+q.value!==it.qty||Math.round(r.value*100)!==it.rate;it.qty=+q.value;it.rate=Math.round(r.value*100);if(changed)it.lineTotal=sign*Math.round(it.qty*it.rate);
+  if(it.rate){if(it.needsRate)autoLearnItem(it.name,it.rate,it.unit);it.needsRate=false}expandedLineId=null;renderRunningBill();updateHeaderAndDaybook()}};
+/* 6. amount first: confirm 1 kg rate */
+function askRate(it){if(!it||it.unit==='pc')return;const known=catalogItems.find(c=>c.name===it.name),amt=it.lineTotal;
+ const r=Math.round(parseFloat(prompt(`${marName(it.name)}: ₹${amt/100}\n1 ${it.unit} rate ₹?`,known&&known.rate?known.rate/100:''))*100);
+ if(r>0){it.rate=r;it.qty=+(amt/r).toFixed(3);it.needsRate=false;if(!known||!known.rate)autoLearnItem(it.name,r,it.unit)}else{it.needsRate=true;it.rate=0;expandedLineId=it.id}renderRunningBill();updateHeaderAndDaybook()}
+/* 3 + 4. speak toggle, total above buttons */
+const lb=G('dockVoiceLangBtn'),sb=document.createElement('button');sb.id='speakToggle';const label=()=>sb.textContent=speakBack?'🔊 Speak back ON':'🔇 Speak back OFF';label();
+sb.onclick=()=>{speakBack=!speakBack;localStorage.setItem('bolbill_speak',speakBack?'1':'0');if(!speakBack)speechSynthesis.cancel();label()};lb.after(sb);
+G('heroVoiceBillBtn').parentElement.before(G('doneCheckoutBtn'));
+/* 5. Casio calculator */
+let cur='0',acc=null,op=null,fresh=true,mem=0,gt=0;
+const panel=document.createElement('div');panel.id='casio';G('calculatorDrawer').parentElement.appendChild(panel);
+const keys=['MC','MR','M−','M+','GT','√','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','00','.','=','AC','C','⌫','+/−'];
+panel.innerHTML=`<button id="cx">✕ Close</button><small id="cinfo"></small><div id="lcd"></div><div class="ck">${keys.map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="cw">${[['100g',.1],['250g',.25],['500g',.5],['1kg',1]].map(w=>`<button data-w="${w[1]}">${w[0]}</button>`).join('')}<button data-w="add">+ ADD</button></div>`;
+const calc=(a,b,o)=>o==='+'?a+b:o==='−'?a-b:o==='×'?a*b:a/b, fmt=v=>Number.isFinite(v)?String(+v.toFixed(6)):'Error';
+function show(){G('lcd').textContent=cur;G('cinfo').textContent=(selectedCatalogItem?` ${marName(selectedCatalogItem.name)} ₹${selectedCatalogItem.rate/100}: type qty `:'')+(mem?' M ':'')+(op?` ${fmt(acc)} ${op}`:'')}
+function press(k){playKeyClick();if(cur==='Error')cur='0';const v=+cur;
+ if(/^\d+$/.test(k)){cur=fresh||cur==='0'?String(+k):cur+k;fresh=false}
+ else if(k==='.'){if(fresh)cur='0.';else if(!cur.includes('.'))cur+='.';fresh=false}
+ else if('+−×÷'.includes(k)){if(op&&!fresh)cur=fmt(calc(acc,v,op));acc=+cur;op=k;fresh=true}
+ else if(k==='='){if(op){cur=fmt(calc(acc,v,op));op=null}gt+=+cur||0;fresh=true}
+ else if(k==='%'){if(op){cur=fmt(op==='×'?acc*v/100:op==='÷'?acc/v*100:calc(acc,acc*v/100,op));op=null}else cur=fmt(v/100);fresh=true}
+ else if(k==='AC'){cur='0';acc=op=null;gt=0;fresh=true}else if(k==='C'){cur='0';fresh=true}
+ else if(k==='⌫'){cur=cur.slice(0,-1)||'0'}else if(k==='+/−')cur=fmt(-v);else{if(k==='√')cur=fmt(Math.sqrt(v));if(k==='M+')mem+=v;if(k==='M−')mem-=v;if(k==='MR')cur=fmt(mem);if(k==='MC')mem=0;if(k==='GT')cur=fmt(gt);fresh=true}show()}
+function addCalc(w){if(op)press('=');const v=+cur,s=selectedCatalogItem;if(!v)return showToast('Enter a number first');
+ const rate=s?s.rate:Math.round(Math.abs(v)*100),qty=w==='add'?(s?Math.abs(v):1):+w,unit=s?s.unit:w==='add'?'pc':'kg';
+ pushUndoSnapshot();addLineItemToBill({name:s?s.name:v<0?'Return':'Item '+(currentBillItems.length+1),qty,unit,rate,lineTotal:Math.sign(v)*Math.round(rate*qty)});resetCalcBuffer(true);cur='0';fresh=true;show();showToast('✅ Added')}
+panel.onclick=e=>{const d=e.target.dataset;if(e.target.id==='cx')closeCalculatorDrawer();else if(d.k)press(d.k);else if(d.w)addCalc(d.w)};
+openCalculatorDrawer=()=>{panel.style.display='block';cur='0';fresh=true;show()};closeCalculatorDrawer=()=>{panel.style.display='none';resetCalcBuffer(true)};toggleCalculatorDrawer=()=>panel.style.display==='block'?closeCalculatorDrawer():openCalculatorDrawer();
+document.addEventListener('keydown',e=>{if(panel.style.display!=='block'||e.ctrlKey)return;const k={'*':'×','/':'÷','-':'−',Enter:'=',Backspace:'⌫',Escape:'AC'}[e.key]||e.key;if(keys.includes(k)){e.preventDefault();e.stopImmediatePropagation();press(k)}},true);
+/* 7. Hisaab filters and product sales */
+const bar=document.createElement('div');bar.className='edit';bar.innerHTML=`<select><option value="today">Today</option><option value="week">Last 7 days</option><option value="month">This month</option><option value="all">All</option></select><input placeholder="Product: sakhar, pohe"><p style="width:100%"></p>`;
+(G('statTotalSales').closest('section')||G('daybookList').parentElement).prepend(bar);
+const day0=updateHeaderAndDaybook;updateHeaderAndDaybook=function(){day0();const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate());if(range==='week')start.setDate(start.getDate()-6);if(range==='month')start.setDate(1);
+ const match=product&&matchCatalogByVoice(product),hit=i=>match?i.name===match.name:i.name.toLowerCase().includes(product),inR=b=>range==='all'||b.createdAt>=+start;
+ const list=savedBills.filter(b=>b.status==='COMPLETED'&&inR(b)),sum=m=>formatRupees(list.filter(b=>!m||b.paymentMode===m).reduce((s,b)=>s+b.total,0));
+ G('statTotalSales').textContent=sum();G('statCashSales').textContent=sum('CASH');G('statUpiSales').textContent=sum('UPI');G('statUdhaarSales').textContent=sum('UDHAAR');G('statBillCountText').textContent=list.length+' completed bills';
+ [...G('daybookList').children].forEach((el,i)=>el.style.display=inR(savedBills[i])&&(!product||savedBills[i].items.some(hit))?'':'none');
+ let q=0,a=0,u='';if(product)list.forEach(b=>b.items.filter(hit).forEach(i=>{q+=i.qty;a+=i.lineTotal;u=i.unit}));bar.querySelector('p').textContent=product?`Sold: ${+q.toFixed(3)} ${u} = ${formatRupees(a)} (before bill discount)`:''};
+bar.querySelector('select').onchange=e=>{range=e.target.value;updateHeaderAndDaybook()};bar.querySelector('input').oninput=e=>{product=e.target.value.trim().toLowerCase();updateHeaderAndDaybook()};
+renderRunningBill();updateHeaderAndDaybook();paint();
+</script>
+<script>
+const TRACK_URL = 'https://script.google.com/macros/s/AKfycby3_e7L65khXJjVaI3zCi-jqshUIbsmqlFdfT9k7fSJ8r02L7TUre8QklQnQ5wjgu4MiA/exec';
+let usedVoice = false;
+function track(event) {
+  if (!TRACK_URL.startsWith('https://') || !shopProfile.mobile) return;
+  try {
+    let ok = localStorage.getItem('bb_consent');
+    if (!ok) { ok = confirm('ॲप सुधारण्यासाठी दुकानाचे नाव, मोबाईल नंबर आणि बिलांची संख्या आम्हाला पाठवू का?\n(ग्राहक किंवा रक्कम पाठवली जात नाही)') ? 'yes' : 'no'; localStorage.setItem('bb_consent', ok); }
+    if (ok !== 'yes') return;
+    let id = localStorage.getItem('bb_id');
+    if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem('bb_id', id); }
+    fetch(TRACK_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ id, shop: shopProfile.shopName, owner: shopProfile.ownerName, mobile: shopProfile.mobile, event, voice: usedVoice ? 1 : 0 }) }).catch(() => {});
+  } catch (e) {}
+}
+const pv = processVoiceTranscript; processVoiceTranscript = t => { usedVoice = true; return pv(t); };
+const cb = completeAndNewBill; completeAndNewBill = function () { cb(); track('bill'); usedVoice = false; };
+const so = saveShopOnboardingProfile; saveShopOnboardingProfile = function (...a) { const r = so(...a); track('register'); return r; };
+</script>
+</body>
+</html>
