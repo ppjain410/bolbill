@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#064e3b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BolBill Kirana v2.9 • Voice-First Marathi & Hinglish POS</title>
+  <title>BolBill Kirana v3.0 • Voice-First Marathi & Hinglish POS</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -107,9 +107,9 @@
             <h1 id="headerShopTitle" class="text-sm font-extrabold tracking-tight truncate">BolBill Kirana • Manwath</h1>
           </div>
           <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-            <button onclick="openChangelogModal()" title="View Version v2.9 Release Notes"
+            <button onclick="openChangelogModal()" title="View Version v3.0 Release Notes"
               class="text-[10px] font-mono-num font-extrabold bg-amber-400 hover:bg-amber-300 text-emerald-950 px-1.5 py-0.5 rounded shadow-xs flex items-center gap-1 transition active:scale-95">
-              <span>v2.9</span>
+              <span>v3.0</span>
               <span class="font-sans font-bold">• Rush-Hour UI</span>
             </button>
             <button id="pwaInstallHeaderBtn" onclick="triggerPwaInstall()" title="Install App on Android Home Screen"
@@ -723,14 +723,14 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 6: VERSION v2.9 CHANGELOG MODAL                                 -->
+    <!-- MODAL 6: VERSION v3.0 CHANGELOG MODAL                                 -->
     <!-- ===================================================================== -->
     <div id="changelogModal" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl w-full max-w-xs p-4 shadow-2xl animate-pop-in">
         <div class="flex items-center justify-between mb-2">
           <div class="flex items-center gap-2">
-            <span class="font-mono-num text-xs font-extrabold bg-amber-400 text-emerald-950 px-2 py-0.5 rounded">v2.9</span>
-            <h3 class="text-sm font-extrabold text-stone-900">Rush-Hour Billing (v2.9)</h3>
+            <span class="font-mono-num text-xs font-extrabold bg-amber-400 text-emerald-950 px-2 py-0.5 rounded">v3.0</span>
+            <h3 class="text-sm font-extrabold text-stone-900">Rush-Hour Billing (v3.0)</h3>
           </div>
           <button onclick="closeChangelogModal()" class="text-stone-400 hover:text-stone-700 font-bold">✕</button>
         </div>
@@ -857,7 +857,7 @@
   <!-- APPLICATION LOGIC (OFFLINE-FIRST + MARATHI VOICE + RUSH-HOUR HOLD)      -->
   <!-- ======================================================================= -->
   <script>
-    const APP_VERSION = 'v2.9';
+    const APP_VERSION = 'v3.0';
     const STORAGE_KEYS = {
       ITEMS: 'kirana_qb_items_v2',
       BILLS: 'kirana_qb_bills_v2',
@@ -2654,10 +2654,10 @@ let speakBack=localStorage.getItem('bolbill_speak')!=='0', range='today', produc
 /* 1. Marathi screen */
 const DICT={'बोला / Speak Bill':'बोला','Speak Bill':'बोला','Calculator':'कॅल्क्युलेटर','Live Bill':'चालू बिल','Hisaab':'हिशोब','Rate List':'दर यादी','TOTAL':'एकूण','DONE':'पूर्ण','items':'वस्तू','Verify':'तपासा','Round':'राउंड','On Hold:':'थांबवलेली:','Hold':'थांबवा','Clear':'पुसा','Bill #':'बिल #','Quick Qty:':'प्रमाण:','Qty':'प्रमाण','Rate':'दर','SET RATE':'दर टाका','Cash in Drawer':'गल्ल्यातील रोख','UPI Received':'UPI जमा','Udhaar Given':'उधारी दिली','Recent Bills':'अलीकडील बिले','Total Sales':'एकूण विक्री','completed bills':'पूर्ण बिले','Slip':'पावती','Void':'रद्द','Cash':'रोख','Udhaar':'उधार','Disc':'सूट'};
 function marName(n){const i=catalogItems.find(c=>c.name===n),fix={'Toor Dal':'तूर डाळ','Chakki Atta (1kg)':'गव्हाचे पीठ'};return fix[n]||(i&&(i.alias||'').split(' ').find(w=>/[\u0900-\u097F]/.test(w)))||n}
-function tr(v){if(!mr())return v;catalogItems.map(c=>c.name).sort((a,b)=>b.length-a.length).forEach(n=>v=v.split(n).join(marName(n)));
+function tr(v,f){if(!(f===undefined?mr():f))return v;catalogItems.map(c=>c.name).sort((a,b)=>b.length-a.length).forEach(n=>v=v.split(n).join(marName(n)));
  Object.keys(DICT).sort((a,b)=>b.length-a.length).forEach(k=>v=v.split(k).join(DICT[k]));
  return v.replace(/(\d) ?kg\b/g,'$1 किलो').replace(/(\d) ?g\b/g,'$1 ग्रॅम').replace(/(\d) ?L\b/g,'$1 लिटर').replace(/(\d) ?pcs?\b/g,'$1 नग')}
-function paint(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode())){if(/SCRIPT|STYLE|TEXTAREA/.test(t.parentNode.nodeName))continue;if(t.nodeValue!==t._mr)t._en=t.nodeValue;const v=tr(t._en);t._mr=v;if(t.nodeValue!==v)t.nodeValue=v}}
+function paint(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode())){if(/SCRIPT|STYLE|TEXTAREA/.test(t.parentNode.nodeName))continue;if(t.nodeValue!==t._mr)t._en=t.nodeValue;if(t.parentNode.closest('[data-raw]'))continue;const d=t.parentNode.closest('[data-l]'),v=tr(t._en,d?d.dataset.l==='mr':undefined);t._mr=v;if(t.nodeValue!==v)t.nodeValue=v}}
 new MutationObserver(paint).observe(document.body,{subtree:true,childList:true,characterData:true});
 const plain=formatBillAsPlainText;formatBillAsPlainText=b=>tr(plain(b));
 const lang0=cycleVoiceLanguage;cycleVoiceLanguage=()=>{lang0();renderRunningBill();paint()};
@@ -2743,7 +2743,7 @@ const opts=u=>['kg','L','pc'].map(x=>`<option value="${x}" ${x===u?'selected':''
 Object.assign(DICT,{'Speak Back':'ऐका','Install App':'ॲप घ्या','Physical cash':'रोख पैसे','QR / Digital':'QR / डिजिटल','Khata credit':'खाते उधारी','Sold:':'विक्री:','(before bill discount)':'(सूट आधी)','% / ₹':'सूट'});
 /* header: profile, shop title, version, bill number */
 const title=G('headerShopTitle'),pb=document.createElement('button');pb.textContent='👤';pb.style.cssText='font-size:22px;margin-right:6px';title.parentElement.prepend(pb);
-document.querySelector('[onclick="openChangelogModal()"]').innerHTML='<span>v2.9</span>';
+document.querySelector('[onclick="openChangelogModal()"]').innerHTML='<span>v3.0</span>';
 const bn=G('billNumberBadge'),bh=G('discountBadge').parentElement;bh.firstElementChild.style.display='none';bh.prepend(bn);bn.style.cssText='background:#065f46;color:#fff;padding:3px 8px;border-radius:6px;font-weight:800';
 function head(){const h=shopProfile.onboarded?shopProfile.shopName:(mr()?'तुमच्या दुकानाचे नाव':'Your Shop Name');if(title.textContent!==h)title.textContent=h}
 const up0=updateShopProfileUI;updateShopProfileUI=function(){up0();head()};
@@ -2823,6 +2823,60 @@ r.onerror=e=>{if(!['no-speech','aborted'].includes(e.error)){stopSpeechRecogniti
 r.onend=()=>{if(vDone||r!==vRec)return;kept=(kept+' '+now).trim();now='';listen()};r.start()};
 st.textContent='🔴 ऐकत आहे... बोला!';G('micPulseBtn').classList.add('mic-listening-pulse');wait(8000);listen()};
 head();
+</script>
+<style>#psheet{background:#f1f5f3}.card{background:#fff;border-radius:14px;padding:12px;margin:8px 0;box-shadow:0 1px 4px #0002}summary{font-weight:800}.hero{text-align:center;background:linear-gradient(135deg,#065f46,#10b981);color:#fff;border-radius:18px;padding:14px}.hero button{background:#fff;color:#065f46}.av{width:56px;height:56px;border-radius:50%;background:#fbbf24;color:#064e3b;margin:auto;font:800 22px/56px sans-serif}.ln{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eee;padding:6px 0}#psheet #signOut{width:100%;background:#b91c1c;margin-top:14px}#lock{display:none;position:fixed;inset:0;z-index:80;background:#0009;align-items:center;justify-content:center}#lock .card{width:260px;display:grid;gap:8px;color:#111}#lock input{border:1px solid #999;border-radius:8px;padding:8px;font-size:22px;text-align:center}#lock button,#voiceAdd{background:#047857;color:#fff;border-radius:10px;padding:10px;font-weight:800}#voiceAdd{width:100%;margin-top:8px}.busy::after{content:"";display:inline-block;width:12px;height:12px;margin-left:6px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}</style>
+<script>
+const LS=localStorage,el=(tag,id)=>{const e=document.createElement(tag);e.id=id;return e};
+Object.assign(DICT,{'Add to bill':'बिलात घ्या'});
+/* voice: keeps listening until Add to bill */
+const vbox=G('voiceLiveTranscript'),add=el('button','voiceAdd');vbox.dataset.raw=1;vbox.contentEditable=true;add.textContent='✅ Add to bill';vbox.after(add);vbox.onfocus=()=>stopSpeechRecognition();
+const open0=openVoicePanel;openVoicePanel=()=>{open0();vbox.textContent='';vbox.dataset.live=''};
+const join=list=>[...list].reduce((a,x)=>{const t=x[0].transcript.trim();return t.startsWith(a)?t:a+' '+t},'');
+startSpeechRecognition=()=>{const C=window.SpeechRecognition||window.webkitSpeechRecognition,st=G('voiceStatusLabel');if(!C)return st.textContent='Voice needs Chrome';
+stopSpeechRecognition();vDone=false;isListeningVoice=true;let kept=vbox.dataset.live?vbox.innerText.trim():'',now='';vbox.dataset.live=1;vbox.textContent=kept;
+const listen=()=>{const r=vRec=new C;r.lang=VOICE_LANGS[voiceLangIndex].code;r.interimResults=true;r.continuous=true;
+r.onresult=e=>{if(vDone||r!==vRec)return;now=join(e.results);vbox.textContent=(kept+' '+now).trim()};
+r.onerror=e=>{if(!['no-speech','aborted'].includes(e.error)){stopSpeechRecognition();st.textContent='Mic problem: '+e.error}};
+r.onend=()=>{if(vDone||r!==vRec)return;kept=(kept+' '+now).trim();now='';listen()};r.start()};
+st.textContent='🔴 ऐकत आहे... सर्व वस्तू बोला, मग "बिलात घ्या" दाबा';G('micPulseBtn').classList.add('mic-listening-pulse');listen()};
+add.onclick=()=>{const t=vbox.innerText.trim();stopSpeechRecognition();if(!t)return showToast('आधी बोला');vbox.textContent='';vbox.dataset.live='';processVoiceTranscript(t)};
+/* PIN */
+let unlocked=false;const lock=el('div','lock');document.body.append(lock);
+function askPin(done){const saved=LS.getItem('bb_pin');lock.style.display='flex';
+lock.innerHTML=`<div class="card"><h4>${saved?'Enter PIN':'Set a 4-digit PIN'}</h4><input id="p1" type="password" inputmode="numeric" maxlength="4">${saved?'':'<input id="p2" type="password" inputmode="numeric" maxlength="4" placeholder="Repeat PIN">'}<button id="pok">OK</button><button id="pno">Cancel</button>${saved?'<a id="pf">Forgot PIN?</a>':''}</div>`;
+G('pno').onclick=()=>lock.style.display='none';
+G('pok').onclick=()=>{const v=G('p1').value;if(saved?v!==saved:!/^\d{4}$/.test(v)||v!==G('p2').value)return showToast('Wrong or mismatched PIN');LS.setItem('bb_pin',v);lock.style.display='none';done()};
+if(saved)G('pf').onclick=()=>{const m=shopProfile.mobile;if(m?prompt('Registered mobile number?')!==m:!confirm('Reset PIN?'))return showToast('Number does not match');LS.removeItem('bb_pin');askPin(done)}}
+const sw=switchTab;switchTab=t=>{if(t==='calc'){unlocked=false;return sw(t)}if(unlocked)return sw(t);askPin(()=>{unlocked=true;sw(t)})};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&unlocked)switchTab('calc')});
+/* language per button */
+const parts={'Live Bill tab':G('tabCalcBtn'),'Hisaab tab':G('tabHisaabBtn'),'Rate List tab':G('tabOwnerBtn'),'Verify':G('verifyVoiceHeaderBtn'),'Speak Bill':G('heroVoiceBillBtn'),'Calculator':G('toggleCalcDrawerBtn'),'Total':G('doneCheckoutBtn'),'Round':G('roundOffBtn'),'Discount':G('roundOffBtn').nextElementSibling,'Install app':G('pwaInstallHeaderBtn')};
+function applyLang(){const c=jget('bb_btnlang',{});Object.entries(parts).forEach(([k,b])=>{if(c[k])b.dataset.l=c[k];else delete b.dataset.l});paint()}
+/* profile */
+function busy(b,fn){b.disabled=true;b.classList.add('busy');setTimeout(async()=>{await fn();b.disabled=false;b.classList.remove('busy')},2000)}
+const card=(h,body,open)=>`<details class="card" ${open?'open':''}><summary>${h}</summary>${body}</details>`;
+profile=()=>{const p=shopProfile,e=escapeHtml,c=jget('bb_btnlang',{});sh.style.display='block';
+sh.innerHTML=`<button data-a="x">✕</button><div class="hero"><div class="av">${e((p.shopName||'🏪').slice(0,2))}</div><h3>${p.onboarded?e(p.shopName):'Not registered'}</h3><p>${p.onboarded?e([p.ownerName,p.mobile,p.city].filter(Boolean).join(' • '))+'<br>UPI: '+e(p.upiId||'-'):''}</p><button data-a="reg">${p.onboarded?'Edit details':'Register shop'}</button></div>`
++card(`👥 Customers (${custs.length})`,`<input id="cun" placeholder="Name, e.g. shiva patil, शिवा पाटील"><input id="cup" type="tel" placeholder="Mobile"><button data-a="cu">Add customer</button>${custs.map((x,i)=>`<div class="ln"><span>${e(x.n)}<br><small>${x.m}</small></span><button data-a="del" data-i="${i}">🗑</button></div>`).join('')}`,1)
++card('🎙️ Voice assistant',`<input id="van" placeholder="Name, e.g. rama, रामा" value="${e(va.name)}"><label><input type="checkbox" id="vao" ${va.only?'checked':''}> Obey only when called by name</label><button data-a="va">Save</button>`)
++card('🌐 Button languages',Object.keys(parts).map(k=>`<div class="ln"><span>${k}</span><select data-k="${k}">${[['','App language'],['mr','मराठी'],['en','English']].map(([v,t])=>`<option value="${v}" ${(c[k]||'')===v?'selected':''}>${t}</option>`).join('')}</select></div>`).join(''))
++card('🔒 Security and display',`<button data-a="pin">${LS.getItem('bb_pin')?'Change':'Set'} PIN</button><label><input type="checkbox" id="cityT" ${LS.getItem('bb_city')==='1'?'checked':''}> Show city in header</label>`)
++card('☁️ Sheet sync',`<p id="syncMsg">${e(LS.getItem('bb_sync')||'Not sent yet')}</p><button data-a="sync">Send now</button>`)
++(p.onboarded?'<button id="signOut" data-a="out">Sign out</button>':'');
+sh.querySelectorAll('[data-a=x],#cun').forEach(n=>n.setAttribute('data-raw',1))};
+pb.onclick=()=>profile();
+function signOut(){shopProfile={shopName:'',ownerName:'',mobile:'',city:'',upiId:'',onboarded:false};LS.setItem(STORAGE_KEYS.PROFILE,JSON.stringify(shopProfile));['bb_registered','bb_consent','bb_sync'].forEach(k=>LS.removeItem(k));updateShopProfileUI();renderRunningBill();sh.style.display='none';showToast('Signed out')}
+sh.onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+if(a==='x')sh.style.display='none';
+if(a==='reg'){sh.style.display='none';openShopOnboardingModal()}
+if(a==='cu'){const n=G('cun').value.trim(),m=G('cup').value.replace(/\D/g,'').slice(-10);if(!n||m.length!==10)return showToast('Name and 10-digit mobile needed');busy(b,()=>{custs.push({n,m});jset('bb_cust',custs);profile()})}
+if(a==='del'&&confirm('Delete customer?')){custs.splice(+b.dataset.i,1);jset('bb_cust',custs);profile()}
+if(a==='va'){va={name:G('van').value.trim(),only:G('vao').checked};busy(b,()=>{jset('bb_va',va);showToast('Saved')})}
+if(a==='pin')askPin(()=>{if(LS.getItem('bb_pin')){LS.removeItem('bb_pin');askPin(profile)}else profile()});
+if(a==='sync')busy(b,async()=>{await track('register',LS.getItem('bb_consent')!=='yes');profile()});
+if(a==='out'){const go=()=>{if(confirm('Sign out? Bills and rates stay on this phone.'))busy(b,signOut)};LS.getItem('bb_pin')?askPin(go):go()}};
+sh.onchange=ev=>{const t=ev.target;if(t.id==='cityT'){LS.setItem('bb_city',t.checked?'1':'0');head()}if(t.dataset.k){const c=jget('bb_btnlang',{});c[t.dataset.k]=t.value;jset('bb_btnlang',c);applyLang()}};
+window.addEventListener('load',()=>setTimeout(applyLang,300));
 </script>
 </body>
 </html>
